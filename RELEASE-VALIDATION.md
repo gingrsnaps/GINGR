@@ -1,7 +1,9 @@
-# v0.4.0 validation and scope
+# v0.5.0 validation
 
-Implemented: version alignment, simplified installer flow, hosted Windows workflow with dependency download cache and opt-in draft release, GitHub report button, end-user and developer documentation. Retained v0.3.0 fixes and upstream engine.
+Source-only release. No Windows executable is included. Native compilation, installer execution, hosted workflow and GPU/gameplay testing are pending. No GitHub changes were pushed.
 
-37 targeted JavaScript tests passed in Linux. Native Windows compilation, NSIS execution, hosted workflow, WebView2/VC runtime installation, GPU initialization and gameplay have not been tested here. No precompiled installer is included. No repository changes were pushed.
+Changes: separate source/player README, developer-only CMD shortcuts, version alignment, version-derived artifact names, hosted launcher test gate, removal of upstream promotional issue links. Existing engine and hardware profiles retained. No measured FPS gains or new CPU/GPU/RAM engine optimizations are claimed.
 
-Deferred: new CPU/GPU/RAM telemetry and scheduling, persistent shader readiness, cross-file transactional settings, automatic runtime repair, safe mode, ZIP diagnostic export, full UI redesign, F9/F10 extensions, benchmarks and measured performance improvements. Existing upstream features remain available. Do not publish as a validated binary release until Windows installation and gameplay checks pass.
+Local targeted tests: 28 preset/settings tests passed; log test suite could not load in the available environment (see developer/v0.5.0-tests.log). Hosted full suite has not been run. Do not publish until Windows build and installation succeed.
+
+Added graphics cache reset IPC and UI with backup-only moves, busy guard, protected path checks and readiness invalidation. Native Rust compilation and interactive reset testing are pending. No new automated test results claimed for this change.

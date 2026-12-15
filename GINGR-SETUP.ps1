@@ -61,7 +61,7 @@ function Initialize-GingrBuild([bool]$AllowInstall) {
     if (-not (Find-GingrNSIS)) { $missing += 'NSIS installer compiler' }
     if ($missing.Count) {
         Write-Host ('Missing: ' + ($missing -join ', ')) -ForegroundColor Yellow
-        if (-not $AllowInstall) { throw 'Prerequisites missing. Run BUILD-GINGR.cmd interactively to install them.' }
+        if (-not $AllowInstall) { throw 'Prerequisites missing. Run developer\BUILD-GINGR.cmd interactively to install them.' }
         if ((Read-Host 'Install missing development tools from official package sources? Internet, disk space and UAC may be required. [y/N]') -notmatch '^(y|yes)$') { throw 'Setup declined; no installation started.' }
         if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) { throw 'Windows Package Manager missing. Install/update Microsoft App Installer from Microsoft Store, then rerun.' }
         if (-not (Find-GingrNSIS)) { Install-GingrPackage 'NSIS.NSIS' }
@@ -74,7 +74,7 @@ function Initialize-GingrBuild([bool]$AllowInstall) {
         if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) { Invoke-GingrNative 'npm.cmd' @('install','--global','pnpm@11.21.0') }
         Refresh-GingrPath
     }
-    foreach ($tool in @('git','rustup','cargo','node','pnpm')) { if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "$tool still unavailable after setup. Restart Windows and rerun BUILD-GINGR.cmd." } }
+    foreach ($tool in @('git','rustup','cargo','node','pnpm')) { if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "$tool still unavailable after setup. Restart Windows and rerun developer\BUILD-GINGR.cmd." } }
     if (-not (Find-GingrVS)) { throw 'C++ toolchain not detected. Open Visual Studio Installer and select Desktop development with C++.' }
     $dxc = Find-GingrDXC
     if (-not $dxc) { throw 'DXC not detected. Add a recent Windows SDK in Visual Studio Installer, then rerun.' }

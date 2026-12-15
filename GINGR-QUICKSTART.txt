@@ -1,5 +1,6 @@
-GINGR v0.4.0 — By GingrSnaps
-Download the compiled Setup.exe from https://github.com/gingrsnaps/GINGR/releases when available.
-Install, open GINGR, select your own game executable, check runtimes and Prepare & Play.
+GINGR v0.5.0 — By GingrSnaps
+Compiled installer: launch GINGR from Desktop or Start Menu.
+Portable ZIP: extract all files and open GINGR.exe.
+Source archive: no executable included; see README.md and BUILDING.md.
+Select your own compatible game executable, check runtimes, Prepare & Play.
 F9 performance overlay; F10 settings. Logs > Copy diagnostics > Report on GitHub.
-Source builds: see BUILDING.md. No game files supplied.

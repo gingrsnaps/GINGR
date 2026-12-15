@@ -1,5 +1,16 @@
-# Developer builds
+# Build GINGR v0.5.0 (maintainers only)
 
-Preferred: upload the complete source tree (including hidden .github and .cargo folders) to your GINGR repository. In Actions, select GINGR v0.4.0 Windows installer, then Run workflow. Download the GINGR-v0.4.0-Windows artifact after success. The optional publish input creates a draft release, not a public release. Review and test it before publishing. Build logs are uploaded separately even on failure. No GPU gameplay validation is implied by CI.
+## Hosted Windows build — preferred
 
-Local fallback: extract the source and run BUILD-GINGR.cmd (Balanced, Thin LTO). Approve required developer dependencies. BUILD-FAST.cmd uses no LTO for quicker development; BUILD-MAXIMUM.cmd uses upstream fat LTO and one codegen unit. Neither guarantees better gameplay. PACKAGE-GINGR.cmd repackages a compatible Balanced build. Keep the same source directory to reuse caches. Output: dist/GINGR-v0.4.0-Setup.exe and portable ZIP. Build logs: build-logs/.
+Upload the contents of the GINGR source folder to the root of your GitHub repository, including hidden .github and .cargo folders. Commit them. Open Actions > GINGR v0.5.0 Windows installer > Run workflow. Optionally select publish to create a draft release. Wait for success, then download the GINGR-v0.5.0-Windows artifact from the run summary and extract it. Test the installer on Windows before publishing the draft. If the workflow fails, download GINGR-build-logs or inspect the failed step. No installer is produced by merely extracting source.
+
+## Local Windows build — fallback
+
+Extract all source files to a writable folder. Open developer/BUILD-GINGR.cmd. Approve any missing developer dependencies when prompted. Compilation may take substantial time. Keep the same source folder to reuse caches. After success open dist/GINGR-v0.5.0-Setup.exe. The portable ZIP is also in dist/. Do not distribute the compiler CMD files to players.
+
+- BUILD-GINGR.cmd: Balanced, Thin LTO; default.
+- BUILD-FAST.cmd: no LTO; faster development builds, not guaranteed faster gameplay.
+- BUILD-MAXIMUM.cmd: upstream fat LTO; slowest compilation, benchmark before choosing.
+- PACKAGE-GINGR.cmd: package an existing compatible Balanced build; does not compile changed source.
+
+Build failures: attach the newest build-logs/build-*.log. Never attach game files or credentials. Native Windows compilation and GPU testing are required before release.

@@ -630,6 +630,55 @@ fn open_cache(path: PathBuf) -> Reply<()> {
     })())
 }
 
+// Move only known generated cache directories; never recursively delete user data.
+#[tauri::command]
+fn reset_graphics_cache(state: State<'_, Launcher>, path: PathBuf) -> Reply<String> {
+    let (_operation, _settings) = begin_operation(&state, "Another launcher operation is in progress")?;
+    reply((|| {
+        ensure!(!state.runner.busy(), "Close the game and stop shader preparation first.");
+        let config = Config::read_saved(&state.base)?.context("Save launcher settings first")?;
+        ensure!(path == config.paths.cache_dir, "Cache path changed; retry after saving settings.");
+        ensure!(path.is_absolute() && path.is_dir(), "No existing cache folder.");
+        let root = path.canonicalize()?;
+        let mut targets = Vec::new();
+        for name in ["shaders", "images", "dstorage"] {
+            let child = root.join(name);
+            match fs::symlink_metadata(&child) {
+                Ok(meta) => {
+                    ensure!(meta.is_dir() && !meta.file_type().is_symlink() && child.canonicalize()? == child,
+                        "Refusing redirected cache directory: {}", child.display());
+                    for protected in [&config.paths.game_dir, &config.paths.data_dir, &config.paths.mods_dir,
+                        &config.paths.shader_replace, &config.paths.larp_exe, &config.paths.bindings] {
+                        if let Ok(p) = protected.canonicalize() {
+                            ensure!(!p.starts_with(&child) && !child.starts_with(&p),
+                                "Cache overlaps a protected path: {}", p.display());
+                        }
+                    }
+                    targets.push(child);
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {},
+                Err(e) => return Err(e.into()),
+            }
+        }
+        if targets.is_empty() { return Ok("No generated cache directories found.".into()); }
+        let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_nanos();
+        let backup = root.join(format!("gingr-cache-backup-{stamp}"));
+        fs::create_dir(&backup)?;
+        let mut moved: Vec<PathBuf> = Vec::new();
+        for child in targets {
+            let dest = backup.join(child.file_name().context("Missing cache name")?);
+            if let Err(e) = fs::rename(&child, &dest) {
+                for old in moved.iter().rev() {
+                    let _ = fs::rename(backup.join(old.file_name().unwrap()), old);
+                }
+                anyhow::bail!("Cache reset interrupted: {e}. Check backup at {}", backup.display());
+            }
+            moved.push(child);
+        }
+        Ok(format!("Cache reset. Backup: {}. Prepare shaders before playing.", backup.display()))
+    })())
+}
+
 #[test]
 fn open_cache_rejects_missing_or_relative_paths_without_creating_them() {
     let temp = tempfile::tempdir().unwrap();
@@ -721,6 +770,7 @@ fn main() {
             install_update,
             open_logs,
             open_cache,
+            reset_graphics_cache,
             list_mods,
             check_mods_dir,
             toggle_mod,

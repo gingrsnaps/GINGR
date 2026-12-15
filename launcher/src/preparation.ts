@@ -17,6 +17,12 @@ let activeInputs: { paths: string; settings: string } | undefined
 let preparedInputs: string | undefined
 let launchAfter = false
 
+export function invalidatePreparation(): void {
+  preparedInputs = undefined
+  activeInputs = undefined
+  launchAfter = false
+}
+
 function shadersReady(): boolean {
   return !!preparedInputs && preparedInputs === preparationInputs()
 }

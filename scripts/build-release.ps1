@@ -379,8 +379,8 @@ foreach ($source in $sources) {
 }
 
 $package = 'vodka-win64'
-$zipName = 'GINGR-v0.4.0-Portable.zip'
-$setupName = 'GINGR-v0.4.0-Setup.exe'
+$zipName = "GINGR-v$version-Portable.zip"
+$setupName = "GINGR-v$version-Setup.exe"
 $linuxName = 'vodka-linux-x86_64.tar.gz'
 $dist = Join-Path $repo 'dist'
 $release = Join-Path $dist $package
@@ -402,7 +402,7 @@ $copies = [ordered]@{
     'linux/common.sh' = 'linux\common.sh'
     'linux/README.md' = 'linux\README.md'
     'LICENSE' = 'LICENSE'
-    'README.md' = 'README.md'
+    'README.md' = 'docs\PLAYER-README.md'
     'BUILDING.md' = 'BUILDING.md'
     'TROUBLESHOOTING.md' = 'TROUBLESHOOTING.md'
     'PERFORMANCE.md' = 'PERFORMANCE.md'

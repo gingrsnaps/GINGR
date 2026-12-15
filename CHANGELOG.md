@@ -899,3 +899,9 @@ D3D12 submissions fell from **152.5 to 78 command lists per frame**. Level 1–5
   - `4500–7000` draws: `31.50` → **`35.90 fps`** (+14.0%)
 
 The project is GPL-3.0-or-later and credits VIctory, XCL, Darner, larp (CNF build), and community contributors in the [README](README.md). The source and release archives contain no game files, game code, game assets, or proprietary SDK binaries. See [LICENSE](LICENSE) for the distribution terms.
+
+## v0.5.0
+- Separate player and source documentation; move compiler shortcuts into developer/.
+- Derive Windows artifact names from launcher version; run launcher tests before hosted packaging.
+- Remove upstream promotional issue links.
+- Preserve existing engine and hardware profiles.

@@ -22,14 +22,14 @@ try {
     $dirty = @(git status --porcelain=v1 --untracked-files=all)
     if ($LASTEXITCODE) { throw 'git status failed' }
     if ($dirty.Count -gt 0) {
-        if ($PackageOnly) { throw 'Source changed. Run BUILD-GINGR.cmd before packaging.' }
+        if ($PackageOnly) { throw 'Source changed. Run developer\BUILD-GINGR.cmd before packaging.' }
         & "$PSScriptRoot\scripts\build-release.ps1" -AllowDirty -BuildProfile $BuildProfile
     } elseif ($PackageOnly) {
         & "$PSScriptRoot\scripts\build-release.ps1" -SkipBuild -BuildProfile $BuildProfile
     } else {
         & "$PSScriptRoot\scripts\build-release.ps1" -ReuseBuildId -BuildProfile $BuildProfile
     }
-    Write-Host "Build completed: dist\GINGR-v0.4.0-Setup.exe"
+    Write-Host "Build completed: dist\GINGR-v0.5.0-Setup.exe"
     if (-not $NoOpen) { Invoke-Item (Join-Path $PSScriptRoot 'dist') }
 } catch {
     Write-Host "BUILD FAILED: $_" -ForegroundColor Red

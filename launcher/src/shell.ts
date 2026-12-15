@@ -1,7 +1,8 @@
 import { requiredSetupFailure, syncRunnerControls } from './runner-settings'
 import { actionbar, requestPlayAfterFocus, updateActionbar, updateTopbarLiveChip } from './actionbar'
 import { applyGraphicsPreset } from './graphics-presets'
-import { setPlayWhenDone } from './preparation'
+import { confirmAction } from './confirm'
+import { invalidatePreparation, setPlayWhenDone } from './preparation'
 import { checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, showPreviousVersions, showUpdate, updateLocksClose, updateMenu } from './updates'
 import { icons, pathsReady } from './controls'
 import { flashCopied, renderNotice, setNotice, updateSyncPill } from './feedback'
@@ -578,6 +579,17 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     case 'clear-logs':
       await runLogAction(name, triggerBtn)
       break
+    case 'reset-graphics-cache': {
+      if (isBusyProcess() || state.updateInstalling || state.runtimeBusy || state.cacheEdit || state.cacheWrite) return
+      if (!await confirmAction('Reset graphics cache?', '<p>Generated shaders, images and streaming caches will be moved to a backup. The next launch may take longer. Game files and saves are not removed.</p>', 'Reset cache')) return
+      await flushPendingWrites()
+      invalidatePreparation()
+      try {
+        const message = await invoke<string>('reset_graphics_cache', { path: state.config.paths.cacheDir })
+        setNotice(message)
+      } finally { updateChrome() }
+      break
+    }
     case 'open-cache': {
       if (state.updateInstalling) return
       const revision = state.updateRevision

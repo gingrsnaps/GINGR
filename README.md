@@ -1,22 +1,28 @@
-# GINGR v0.4.0 — By GingrSnaps
+# GINGR v0.5.0 — By GingrSnaps
 
-Independent Windows compatibility launcher based on VODKA/LARP.
+**This download is SOURCE CODE, not the Windows installer. There is no GINGR.exe or Setup.exe in this archive.**
 
-## Install and play
+## Players: install and play
 
-1. Visit [GINGR Releases](https://github.com/gingrsnaps/GINGR/releases).
-2. When available, download `GINGR-v0.4.0-Setup.exe` (not Source code). Open it and click Install. No compilers are needed for the compiled installer.
-3. Open GINGR, select your own compatible `game_scarlett_master.exe`, and complete required runtime checks in System.
-4. Choose an optional graphics profile or keep your own settings. Click Prepare & Play.
+1. Open [GINGR Releases](https://github.com/gingrsnaps/GINGR/releases).
+2. If available, download `GINGR-v0.5.0-Setup.exe` and run it. Do not download Source code if you only want to play.
+3. If no installer is listed, a maintainer must build and publish it first. There is no one-click player installation from this source archive.
+4. Open GINGR, select your own compatible `game_scarlett_master.exe`, complete required runtime checks, choose graphics settings and click Prepare & Play.
 
-F9: performance overlay. F10: in-game settings.
+F9 opens the performance overlay; F10 opens in-game settings.
 
-**Source package only?** The installer must first be built. See [BUILDING.md](BUILDING.md). The source ZIP is not a compiled release.
+## Maintainers: create the installer
 
-## Problems or crashes
+See [BUILDING.md](BUILDING.md). Compiler CMD files are in `developer/`, not player downloads. A successful build creates `dist/GINGR-v0.5.0-Setup.exe` and `dist/GINGR-v0.5.0-Portable.zip`.
 
-Open Logs → Copy diagnostics. Paste the report into a new [GitHub issue](https://github.com/gingrsnaps/GINGR/issues). Use Open Logs Folder to collect the latest launcher log if needed. Review everything for private information before sharing. Include what happened, how to reproduce it, your CPU, GPU, RAM, Windows and driver version. For installation/build failures see [Troubleshooting](TROUBLESHOOTING.md).
+## Report a problem
+
+In GINGR, open Logs, choose Copy diagnostics and Report on GitHub. Open Logs Folder for additional logs. For build failures attach the latest `build-logs/build-*.log` or the Actions build log. Review private information before sharing. Include reproduction steps, GPU, CPU, RAM, Windows and driver version. [Report an issue](https://github.com/gingrsnaps/GINGR/issues).
 
 ## Legal
 
-GINGR is independent and is not affiliated with, endorsed by, or sponsored by Rockstar Entertainment, Rockstar Games or Take-Two Interactive. No proprietary game files are provided. Supply your own lawfully obtained compatible game files. VODKA/LARP credits and GPL licensing are retained in LICENSE and UPSTREAM-README.md.
+GINGR is independent, based on VODKA/LARP, and is not affiliated with, endorsed by or sponsored by Rockstar Entertainment, Rockstar Games or Take-Two Interactive. No proprietary game files are supplied. Use your own lawfully obtained compatible game files. See LICENSE and UPSTREAM-README.md for upstream licensing and credits.
+
+## Reset graphics cache
+
+Close the game and stop shader preparation. In Settings → Folders, select **Reset graphics cache** beside the cache folder and confirm. GINGR moves the generated `shaders`, `images` and `dstorage` directories to a timestamped `gingr-cache-backup-*` folder inside the cache directory. Use Prepare & Play afterward; the first launch may be slower. This does not download game textures or delete saves. Backups occupy disk space. To restore, close GINGR and the game, move newly generated directories aside, then move the original directories back from the backup. Never merge or overwrite cache folders blindly. Custom paths overlapping game/data/mod folders are refused.
