@@ -379,8 +379,8 @@ foreach ($source in $sources) {
 }
 
 $package = 'vodka-win64'
-$zipName = 'GINGR-v0.3.0-Portable.zip'
-$setupName = 'GINGR-v0.3.0-Setup.exe'
+$zipName = 'GINGR-v0.4.0-Portable.zip'
+$setupName = 'GINGR-v0.4.0-Setup.exe'
 $linuxName = 'vodka-linux-x86_64.tar.gz'
 $dist = Join-Path $repo 'dist'
 $release = Join-Path $dist $package
@@ -388,7 +388,7 @@ $stage = Join-Path $dist ('.release-' + [guid]::NewGuid().ToString('N') + '.part
 $payload = Join-Path $stage $package
 $backup = Join-Path $stage 'previous'
 
-$rootFiles = @('vodka.exe', 'vodka-launcher.exe', 'GINGR.exe', 'GINGR-QUICKSTART.txt', 'LICENSE', 'README.md', 'UPSTREAM-README.md', 'CHANGELOG.md')
+$rootFiles = @('vodka.exe', 'vodka-launcher.exe', 'GINGR.exe', 'GINGR-QUICKSTART.txt', 'LICENSE', 'README.md', 'UPSTREAM-README.md', 'CHANGELOG.md', 'BUILDING.md', 'TROUBLESHOOTING.md', 'PERFORMANCE.md')
 $subfolders = @{
     'D3D12' = '^(D3D12Core\.dll|LICENSE\.txt)$'
     'linux' = '^((setup|run|common)\.sh|README\.md)$'
@@ -403,6 +403,9 @@ $copies = [ordered]@{
     'linux/README.md' = 'linux\README.md'
     'LICENSE' = 'LICENSE'
     'README.md' = 'README.md'
+    'BUILDING.md' = 'BUILDING.md'
+    'TROUBLESHOOTING.md' = 'TROUBLESHOOTING.md'
+    'PERFORMANCE.md' = 'PERFORMANCE.md'
     'UPSTREAM-README.md' = 'UPSTREAM-README.md'
     'CHANGELOG.md' = 'CHANGELOG.md'
     'GINGR-QUICKSTART.txt' = 'GINGR-QUICKSTART.txt'

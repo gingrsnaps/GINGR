@@ -1,3 +1,11 @@
+## 0.4.0
+
+- Streamlined NSIS installer pages; hosted Windows build with optional draft release publication.
+- Cargo download caching and clearer player/developer documentation.
+- GitHub report action in Logs.
+- Preserves v0.3.0 runtime packaging and graphics fixes.
+- Native build and gameplay validation pending.
+
 ## 0.3.0
 
 - GINGR branding, manual GitHub releases, optional GPU profiles, Agility SDK packaging and save feedback.

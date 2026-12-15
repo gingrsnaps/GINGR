@@ -29,7 +29,7 @@ try {
     } else {
         & "$PSScriptRoot\scripts\build-release.ps1" -ReuseBuildId -BuildProfile $BuildProfile
     }
-    Write-Host "Build completed: dist\GINGR-v0.3.0-Setup.exe"
+    Write-Host "Build completed: dist\GINGR-v0.4.0-Setup.exe"
     if (-not $NoOpen) { Invoke-Item (Join-Path $PSScriptRoot 'dist') }
 } catch {
     Write-Host "BUILD FAILED: $_" -ForegroundColor Red

@@ -1,6 +1,11 @@
-name: GINGR v0.3.0 Windows installer
+name: GINGR v0.4.0 Windows installer
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish verified binaries as a draft GitHub release
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -17,6 +22,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-${{ runner.os }}-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
       - name: Install build dependencies on CI only
         run: |
           npm install --global pnpm@11.21.0
@@ -32,10 +43,10 @@ jobs:
           try { .\scripts\build-release.ps1 } finally { Stop-Transcript }
       - name: Verify release payload
         run: |
-          foreach ($name in @('GINGR-v0.3.0-Setup.exe','GINGR-v0.3.0-Portable.zip','SHA256SUMS.txt')) {
+          foreach ($name in @('GINGR-v0.4.0-Setup.exe','GINGR-v0.4.0-Portable.zip','SHA256SUMS.txt')) {
             if (!(Test-Path "dist/$name" -PathType Leaf)) { throw "Missing $name" }
           }
-          Expand-Archive dist/GINGR-v0.3.0-Portable.zip -DestinationPath $env:RUNNER_TEMP/gingr-check
+          Expand-Archive dist/GINGR-v0.4.0-Portable.zip -DestinationPath $env:RUNNER_TEMP/gingr-check
           $core = Join-Path $env:RUNNER_TEMP 'gingr-check/D3D12/D3D12Core.dll'
           if ((Get-FileHash -LiteralPath $core -Algorithm SHA256).Hash -ne '70A6D47D335B4A15180544C01A35B84474522A369DC582D85FE057313A3AEAA0') { throw 'Agility SDK hash mismatch' }
           foreach ($name in @('GINGR.exe','vodka.exe','vodka-launcher.exe')) {
@@ -51,9 +62,27 @@ jobs:
           path: build-logs/
       - uses: actions/upload-artifact@v4
         with:
-          name: GINGR-v0.3.0-Windows
+          name: GINGR-v0.4.0-Windows
           path: |
-            dist/GINGR-v0.3.0-Setup.exe
-            dist/GINGR-v0.3.0-Portable.zip
+            dist/GINGR-v0.4.0-Setup.exe
+            dist/GINGR-v0.4.0-Portable.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error
+  publish:
+    if: inputs.publish == true
+    needs: build
+    runs-on: windows-2025
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: GINGR-v0.4.0-Windows
+          path: release
+      - name: Create draft release (review before publishing)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.4.0 release/GINGR-v0.4.0-Setup.exe release/GINGR-v0.4.0-Portable.zip release/SHA256SUMS.txt --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --draft --title 'GINGR v0.4.0' --notes 'Windows release candidate. Review installation and GPU validation before publishing.'
+          if ($LASTEXITCODE) { throw 'Draft release creation failed' }

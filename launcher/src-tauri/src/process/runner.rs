@@ -260,7 +260,7 @@ impl Runner {
         #[cfg(windows)]
         if matches!(kind, Kind::Play | Kind::Shaders) {
             let sdk = config.paths.larp_exe.parent().context("Runtime executable has no parent")?.join("D3D12").join("D3D12Core.dll");
-            ensure!(sdk.is_file(), "Missing DirectX Agility SDK: {}. Reinstall GINGR v0.3.0 from a complete package.", sdk.display());
+            ensure!(sdk.is_file(), "Missing DirectX Agility SDK: {}. Reinstall GINGR v0.4.0 from a complete package.", sdk.display());
         }
         if apply_truekeys_compat(
             &mut first,
