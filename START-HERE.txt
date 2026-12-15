@@ -1,5 +1,5 @@
-GINGR v0.5.0 SOURCE PACKAGE — NO EXE INCLUDED
-Players: visit https://github.com/gingrsnaps/GINGR/releases for Setup.exe when published.
-Maintainers: read BUILDING.md. Local build shortcuts are in developer/.
-A successful Windows build creates dist/GINGR-v0.5.0-Setup.exe.
-Read README.md for installation and reporting instructions.
+GINGR v0.6.0 SOURCE — NO EXE INCLUDED
+Run BUILD-GINGR.cmd in this folder. Maximum build.
+After success open GINGR.exe or GINGR-Setup.exe here.
+Players should download the compiled installer from GitHub Releases.
+See README.md for details.

@@ -41,3 +41,8 @@ node_modules/
 /replay-output/
 
 /build-logs/
+
+/shader-replace/
+/licenses/
+/SHA256SUMS-root.txt
+/.gingr-publish-*/

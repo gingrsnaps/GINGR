@@ -587,6 +587,8 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
       try {
         const message = await invoke<string>('reset_graphics_cache', { path: state.config.paths.cacheDir })
         setNotice(message)
+      } catch (error) {
+        setNotice(`Graphics cache reset failed: ${String(error)}`, true)
       } finally { updateChrome() }
       break
     }

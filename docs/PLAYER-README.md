@@ -1,4 +1,4 @@
-# GINGR v0.5.0 — By GingrSnaps
+# GINGR v0.6.0 — By GingrSnaps
 
 ## Play
 

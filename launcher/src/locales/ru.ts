@@ -1,5 +1,11 @@
 // English keys are also the fallback strings used by the launcher.
 export default {
+  "RTX 40 Series": "RTX 40 Series",
+  "RTX 50 Series": "RTX 50 Series",
+  "By GingrSnaps": "By GingrSnaps",
+  "GINGR version": "GINGR version",
+  "GINGR update": "GINGR update",
+
   "RTX 3070 High Performance": "RTX 3070 High Performance",
   "RTX 3070 Visual Quality": "RTX 3070 Visual Quality",
   "RTX 3070 / i9": "RTX 3070 / i9",

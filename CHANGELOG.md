@@ -1,3 +1,12 @@
+## 0.6.0
+
+- Root build shortcut, Maximum default, verified root output publication and early version validation.
+- Cache reset retained; documentation distinguishes source and compiled releases.
+
+## 0.5.0
+
+- Recoverable graphics cache reset and player/source documentation separation.
+
 ## 0.4.0
 
 - Streamlined NSIS installer pages; hosted Windows build with optional draft release publication.
