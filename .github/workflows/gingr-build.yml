@@ -1,0 +1,59 @@
+name: GINGR v0.3.0 Windows installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install build dependencies on CI only
+        run: |
+          npm install --global pnpm@11.21.0
+          if ($LASTEXITCODE) { throw 'pnpm installation failed' }
+          choco install nsis -y --no-progress
+          if ($LASTEXITCODE) { throw 'NSIS installation failed' }
+          rustup show active-toolchain
+          if ($LASTEXITCODE) { throw 'Rust toolchain unavailable' }
+      - name: Compile and package
+        run: |
+          New-Item -ItemType Directory -Force build-logs | Out-Null
+          Start-Transcript -Path build-logs/build.log
+          try { .\scripts\build-release.ps1 } finally { Stop-Transcript }
+      - name: Verify release payload
+        run: |
+          foreach ($name in @('GINGR-v0.3.0-Setup.exe','GINGR-v0.3.0-Portable.zip','SHA256SUMS.txt')) {
+            if (!(Test-Path "dist/$name" -PathType Leaf)) { throw "Missing $name" }
+          }
+          Expand-Archive dist/GINGR-v0.3.0-Portable.zip -DestinationPath $env:RUNNER_TEMP/gingr-check
+          $core = Join-Path $env:RUNNER_TEMP 'gingr-check/D3D12/D3D12Core.dll'
+          if ((Get-FileHash -LiteralPath $core -Algorithm SHA256).Hash -ne '70A6D47D335B4A15180544C01A35B84474522A369DC582D85FE057313A3AEAA0') { throw 'Agility SDK hash mismatch' }
+          foreach ($name in @('GINGR.exe','vodka.exe','vodka-launcher.exe')) {
+            $p = Join-Path $env:RUNNER_TEMP "gingr-check/$name"
+            if (!(Test-Path $p -PathType Leaf)) { throw "Missing $name" }
+            $stream = [IO.File]::OpenRead($p)
+            try { if ($stream.ReadByte() -ne 77 -or $stream.ReadByte() -ne 90) { throw "Invalid PE header: $name" } } finally { $stream.Dispose() }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: GINGR-build-logs
+          path: build-logs/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GINGR-v0.3.0-Windows
+          path: |
+            dist/GINGR-v0.3.0-Setup.exe
+            dist/GINGR-v0.3.0-Portable.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
