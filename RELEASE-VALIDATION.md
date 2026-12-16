@@ -8,3 +8,6 @@ Validation: see docs/v6.0-tests.log and docs/v6.0-version-audit.json. One test m
 
 ## 6.0.1
 Static release audit and bundled native source hash verification performed. Windows PowerShell, MSVC, Cargo compilation, installer and gameplay not executed in the packaging environment. No new graphics changes. Automatic targeted retry and separate per-library logs are not implemented.
+
+## 6.1.0
+Default compiler profile changed to no cross-crate LTO, opt-level 3, 16 units; Fast 32 units; Maximum unchanged. Fixed stable build-ID selection (previously overwritten on reuse). Final-unit process and duration telemetry, less frequent background sampling. No engine runtime changes, no persistent shader readiness or adaptive calibration, no LLD/sccache integration. No Windows compilation or performance benchmark performed.

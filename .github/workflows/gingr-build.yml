@@ -1,4 +1,4 @@
-name: GINGR v6.0.1 Windows installer
+name: GINGR v6.1.0 Windows installer
 on:
   workflow_dispatch:
     inputs:
@@ -50,10 +50,10 @@ jobs:
           try { .\scripts\build-release.ps1 } finally { Stop-Transcript }
       - name: Verify release payload
         run: |
-          foreach ($name in @('GINGR-v6.0.1-Setup.exe','GINGR-v6.0.1-Portable.zip','SHA256SUMS.txt')) {
+          foreach ($name in @('GINGR-v6.1.0-Setup.exe','GINGR-v6.1.0-Portable.zip','SHA256SUMS.txt')) {
             if (!(Test-Path "dist/$name" -PathType Leaf)) { throw "Missing $name" }
           }
-          Expand-Archive dist/GINGR-v6.0.1-Portable.zip -DestinationPath $env:RUNNER_TEMP/gingr-check
+          Expand-Archive dist/GINGR-v6.1.0-Portable.zip -DestinationPath $env:RUNNER_TEMP/gingr-check
           $core = Join-Path $env:RUNNER_TEMP 'gingr-check/D3D12/D3D12Core.dll'
           if ((Get-FileHash -LiteralPath $core -Algorithm SHA256).Hash -ne '70A6D47D335B4A15180544C01A35B84474522A369DC582D85FE057313A3AEAA0') { throw 'Agility SDK hash mismatch' }
           foreach ($name in @('GINGR.exe','vodka.exe','vodka-launcher.exe')) {
@@ -69,10 +69,10 @@ jobs:
           path: build-logs/
       - uses: actions/upload-artifact@v4
         with:
-          name: GINGR-v6.0.1-Windows
+          name: GINGR-v6.1.0-Windows
           path: |
-            dist/GINGR-v6.0.1-Setup.exe
-            dist/GINGR-v6.0.1-Portable.zip
+            dist/GINGR-v6.1.0-Setup.exe
+            dist/GINGR-v6.1.0-Portable.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error
   publish:
@@ -84,12 +84,12 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: GINGR-v6.0.1-Windows
+          name: GINGR-v6.1.0-Windows
           path: release
       - name: Create draft release (review before publishing)
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v6.0.1 release/GINGR-v6.0.1-Setup.exe release/GINGR-v6.0.1-Portable.zip release/SHA256SUMS.txt --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --draft --title 'GINGR v6.0.1' --notes 'Windows release candidate. Review installation and GPU validation before publishing.'
+          gh release create v6.1.0 release/GINGR-v6.1.0-Setup.exe release/GINGR-v6.1.0-Portable.zip release/SHA256SUMS.txt --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --draft --title 'GINGR v6.1.0' --notes 'Windows release candidate. Review installation and GPU validation before publishing.'
           if ($LASTEXITCODE) { throw 'Draft release creation failed' }

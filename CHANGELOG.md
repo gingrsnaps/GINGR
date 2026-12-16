@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.1.0
+
+- Default release uses opt-level 3 without cross-crate LTO; maximum retains fat LTO.
+- Fast profile uses 32 codegen units; default retains 16.
+- Report final-unit duration and observed compiler/linker processes.
+- Preserve reusable clean-checkout build identity and native cache isolation.
+
 ## 6.0.1
 
 - Isolate compiled targets by checkout and toolchain; preserve legacy caches.

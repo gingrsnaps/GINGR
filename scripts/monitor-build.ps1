@@ -20,5 +20,5 @@ while (Get-Process -Id $RootPid -ErrorAction SilentlyContinue) {
         $os=Get-CimInstance Win32_OperatingSystem
         [pscustomobject]@{Time=(Get-Date -Format o);FreeRAMMiB=[math]::Round($os.FreePhysicalMemory/1KB,1)} | Export-Csv -LiteralPath (Join-Path $Session 'memory.csv') -Append -NoTypeInformation
     } catch { $_.ToString() | Add-Content (Join-Path $Session 'monitor-errors.log') }
-    Start-Sleep -Seconds 5
+    Start-Sleep -Seconds 10
 }

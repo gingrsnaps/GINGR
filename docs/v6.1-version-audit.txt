@@ -1,0 +1,9 @@
+{
+  "VERSION": "6.1.0",
+  "Cargo.toml": "6.1.0",
+  "Cargo.lock": "6.1.0",
+  "tauri.conf.json": "6.1.0",
+  "package.json": "6.1.0",
+  "CHANGELOG.md": "6.1.0"
+}
+Release metadata consistent

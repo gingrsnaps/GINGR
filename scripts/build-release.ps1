@@ -271,15 +271,16 @@ if ($SkipBuild) {
             if ($saved -match ('^' + $commit.Substring(0,12) + '-\d{14}$')) { $buildId = $saved }
         }
     }
-    if (-not $BuildId) {
+    if ($BuildId) { $buildId = $BuildId }
+    if (-not $buildId) {
         $buildId = $commit.Substring(0, 12) + '-' + (Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmss')
     }
     if ($ReuseBuildId) {
         New-Item -ItemType Directory -Force $TargetDir | Out-Null
         Set-Content -LiteralPath (Join-Path $TargetDir 'gingr-build-id.txt') -Value $buildId -Encoding ascii
     }
-    $lto = switch ($BuildProfile) { 'Fast' { 'false' } 'Balanced' { 'thin' } default { 'fat' } }
-    $units = switch ($BuildProfile) { 'Fast' { '16' } 'Balanced' { '16' } default { '1' } }
+    $lto = switch ($BuildProfile) { 'Fast' { 'false' } 'Balanced' { 'false' } default { 'fat' } }
+    $units = switch ($BuildProfile) { 'Fast' { '32' } 'Balanced' { '16' } default { '1' } }
     Write-Host "Runtime profile: $BuildProfile (LTO=$lto, codegen units=$units)"
     $dxc = Find-Dxc
     & $dxc -help | Out-Null
@@ -315,6 +316,7 @@ if ($SkipBuild) {
         RUSTFLAGS = '-C target-cpu=x86-64-v3'
         CARGO_ENCODED_RUSTFLAGS = $null
         CARGO_TARGET_DIR = $TargetDir
+        CARGO_PROFILE_RELEASE_OPT_LEVEL = '3'
         CARGO_PROFILE_RELEASE_LTO = $lto
         CARGO_PROFILE_RELEASE_CODEGEN_UNITS = $units
     } { cargo build --release --locked -p larp-deflate -p larp-opus --target $targetTriple }
@@ -325,6 +327,7 @@ if ($SkipBuild) {
         RUSTFLAGS = '-C target-cpu=x86-64-v3'
         CARGO_ENCODED_RUSTFLAGS = $null
         CARGO_TARGET_DIR = $TargetDir
+        CARGO_PROFILE_RELEASE_OPT_LEVEL = '3'
         CARGO_PROFILE_RELEASE_LTO = $lto
         CARGO_PROFILE_RELEASE_CODEGEN_UNITS = $units
         VODKA_BUILD_ID = $buildId

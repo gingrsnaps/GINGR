@@ -6,7 +6,7 @@ function Invoke-GingrLiveCargo([string[]]$CargoArgs,[string]$Label,[int]$StartPe
     $prefix=if ($Label -match 'native dependencies') {'native-dependencies'} elseif ($Label -match 'engine') {'engine'} else {'launcher'}
     $out=Join-Path $session "$prefix-stdout.log"; $err=Join-Path $session "$prefix-stderr.log"
     $oldWhen=$env:CARGO_TERM_PROGRESS_WHEN; $oldWidth=$env:CARGO_TERM_PROGRESS_WIDTH; $oldColor=$env:CARGO_TERM_COLOR
-    $p=$null; $readers=@(); $clock=[Diagnostics.Stopwatch]::StartNew(); $lastOutput=0; $lastBeat=-10; $done=0; $total=0; $target='Starting Cargo'; $previousCpu=@{}; $lastSample=0; $lastPrinted=-60; $lastTarget=''; $exitSeen=$false; $fatalSeen=$false
+    $p=$null; $readers=@(); $clock=[Diagnostics.Stopwatch]::StartNew(); $lastOutput=0; $lastBeat=-10; $done=0; $total=0; $target='Starting Cargo'; $previousCpu=@{}; $lastSample=0; $lastPrinted=-60; $lastTarget=''; $exitSeen=$false; $fatalSeen=$false; $lastUnitSince=$null
     try {
         $env:CARGO_TERM_PROGRESS_WHEN='always'; $env:CARGO_TERM_PROGRESS_WIDTH='100'; $env:CARGO_TERM_COLOR='never'
         # All arguments are fixed switches or the validated target triple; no shell interpolation.
@@ -53,6 +53,13 @@ function Invoke-GingrLiveCargo([string[]]$CargoArgs,[string]$Label,[int]$StartPe
                 } catch {$activity='Resource sample unavailable'}
                 $percent=$StartPercent
                 if ($total -gt 0) {$percent=[math]::Min($EndPercent-1,$StartPercent+[math]::Floor(($EndPercent-$StartPercent)*[math]::Min(1,$done/$total)))}
+                if ($total -gt 0 -and $done -ge ($total-1)) {
+                    if ($null -eq $lastUnitSince) {$lastUnitSince=$now}
+                    $finalElapsed=[int]($now-$lastUnitSince)
+                    if ($names -match '(?i)(^|, )(link|lld-link|rust-lld)(,|$)') {$activity="Linker observed; final units ${finalElapsed}s"}
+                    elseif ($names -match '(?i)rustc') {$activity="Rust compiler active in final units (${finalElapsed}s); $activity"}
+                    else {$activity="Final units ${finalElapsed}s; $activity"}
+                } else {$lastUnitSince=$null}
                 $tasks=if ($total -gt 0) {"$done/$total tasks"} else {'Task count pending'}
                 $elapsed=$clock.Elapsed.ToString('hh\:mm\:ss');$quiet=[int]($now-$lastOutput)
                 if ($fatalSeen) {$activity='Build error detected; waiting for remaining jobs'}
@@ -64,7 +71,7 @@ function Invoke-GingrLiveCargo([string[]]$CargoArgs,[string]$Label,[int]$StartPe
                 if ($fatalSeen) {$display="  [FAILED] $tasks | $elapsed | $activity"}
                 if ($env:GINGR_SIMPLE_BUILD -eq '1') {
                     if ($now-$lastPrinted -ge 15 -or $exitSeen) {
-                        Write-Host $display -ForegroundColor Cyan
+                        Write-Host "$display | $cpuText | RAM $([math]::Round($memory/1MB)) MiB" -ForegroundColor Cyan
                         $lastPrinted=$now; $lastTarget=$target
                     }
                 } else { Write-Host "$display | $cpuText | RAM $([math]::Round($memory/1MB)) MiB | quiet ${quiet}s" -ForegroundColor Cyan }
