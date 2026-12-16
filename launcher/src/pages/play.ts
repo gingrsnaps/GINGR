@@ -101,7 +101,7 @@ function updateShaderDrawer(): void {
   if (eta) {
     const elapsed = state.telemetry.startedAt ? Date.now() - state.telemetry.startedAt : 0
     eta.textContent = hasDeterminate && done > 0 && done < total && elapsed > 0
-      ? t('About {0} left', formatDuration(Math.ceil(elapsed * (total - done) / done / 1000) * 1000))
+      ? t('Rough estimate: {0} left', formatDuration(Math.ceil(elapsed * (total - done) / done / 1000) * 1000))
       : hasDeterminate && done >= total ? t('Finishing…') : t('Waiting for work totals…')
   }
   if (track && fill) {

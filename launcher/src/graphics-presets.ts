@@ -12,6 +12,7 @@ type GraphicsPreset = {
 }
 
 const profiles = [
+  { id: 'optimal', label: 'Optimal (Auto)' },
   { id: 'low-spec', label: 'Low-Spec' },
   { id: 'performance', label: 'Maximum FPS' },
   { id: 'balanced', label: 'Balanced' },
@@ -46,21 +47,28 @@ function graphicsPresets() {
   const dlss = isNvidiaGpu() && /\bRTX\b/i.test(hw?.gpu ?? '')
   const constrained = vram < 7 || cores < 8 || (ram > 0 && ram < 16)
   return profiles.map(profile => {
+    const optimal = profile.id === 'optimal'
+    const display = optimal && typeof screen !== 'undefined' ? screen : null
+    const wide = !!display && display.width / display.height >= 2.2
     const low = profile.id === 'low-spec'
     const high = profile.id === 'high-quality'
     const fast = profile.id === 'performance'
     const stable = profile.id === 'stability'
     const quality = profile.id === 'quality'
-    const mode = low || stable || (constrained && fast) ? 'performance' : fast || constrained ? 'balanced' : 'quality'
+    const mode = optimal && wide ? 'balanced' : low || stable || (constrained && fast) ? 'performance' : fast || constrained ? 'balanced' : 'quality'
     const density = low ? '40%' : stable ? '50%' : constrained ? '65%' : (quality || high) && cores >= 12 ? '100%' : '75%'
     const launch: Partial<LaunchOptions> = {
       console: quality && vram >= 16 && cores >= 12 && ram >= 32 ? 'series-x' : 'series-s',
       prepareMode: 'full', lazyPipelines: false, useMfgUnlocker: false, subrenderWorkers: 0,
       dlssInt8: 'off', dlssPreset: 'default', cardBudget: null, streamBudget: null, keptMipsMb: null, mipBias: null,
     }
+    if (optimal && display) {
+      launch.ultrawide = wide && display.width >= 3440 && display.height >= 1440 && vram >= 7
+      launch.resolution = wide && display.width >= 3440 && display.height >= 1440 && vram >= 7 ? '3440x1440' : '1920x1080'
+    }
     const settings: Values = {
       upscaler: dlss ? 'dlss' : 'fsr', upscaler_mode: mode, frame_generation: 'off',
-      texture_detail: low || vram < 6 ? '2 levels down' : constrained || fast || stable ? '1 level down' : 'full',
+      texture_detail: low || vram < 6 ? '2 levels down' : constrained || fast || stable || (optimal && wide) ? '1 level down' : 'full',
       draw_scale: low ? '70%' : stable || fast || constrained ? '80%' : '100%', crowd_density: density, traffic_density: density,
       motion_blur: 'off', depth_of_field: high ? 'default' : 'off', frame_warp: 'off', neural_rendering: 'off', ray_reconstruction: 'off',
       frame_rate: low && constrained ? '20' : fast && !constrained ? '40' : '30',

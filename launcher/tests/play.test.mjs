@@ -43,8 +43,8 @@ function fixture(nvidia = true) {
 test('universal presets use hardware and preserve output resolution', () => {
   for (const nvidia of [true, false]) {
     const s = fixture(nvidia)
-    assert.equal(s.graphicsPresets().length, 6)
-    for (const id of ['low-spec','performance','balanced','high-quality','quality','stability']) {
+    assert.equal(s.graphicsPresets().length, 7)
+    for (const id of ['optimal','low-spec','performance','balanced','high-quality','quality','stability']) {
       s.applyGraphicsPreset(id)
       const [config, batch] = s.writes.splice(0)
       assert.equal(config, 'config')
@@ -136,7 +136,7 @@ test('footer has no idle status, can cancel with missing data, and estimates rem
   s.shaderStats.ingest('PROGRESS 2/5')
   s.updateActionbar()
   assert.equal(s.elements['shader-pct'].textContent, '40%')
-  assert.equal(s.elements['shader-eta'].textContent, 'About 15000 left')
+  assert.equal(s.elements['shader-eta'].textContent, 'Rough estimate: 15000 left')
   s.ready = true
   s.process = { kind: 'play', active: true }
   assert.equal(s.playHeading()[1], 'Changes here apply the next time you start the game. Press F10 in game to change settings now.')

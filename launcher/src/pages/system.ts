@@ -48,7 +48,7 @@ function renderRuntimeRow(pkg: Package): string {
           <h3 class="runtime-title" id="package-${id}">${tx(pkg.title)}</h3>
         </div>
         ${pkg.detail && pkg.detail !== pkg.title ? `<p class="runtime-detail">${tx(pkg.detail)}</p>` : ''}
-        ${pkg.missing.length ? `<p class="runtime-files-note">${tx('Missing: {0}', pkg.missing.join(', '))}</p>` : ''}
+        ${pkg.missing.length ? `<details class="runtime-files-note"><summary>${tx('Missing files')} (${pkg.missing.length})</summary>${tx('Missing: {0}', pkg.missing.join(', '))}</details>` : ''}
         ${pkg.mismatched.length ? `<p class="runtime-files-note">${tx('SHA-256 differs: {0}', pkg.mismatched.join(', '))}</p>` : ''}
       </div>
       <div class="runtime-actions" role="group" aria-labelledby="package-${id}">
@@ -92,7 +92,7 @@ function renderRuntimes(): string {
       ${recommended.map(renderRuntimeRow).join('')}
     </section>` : ''}
     ${optional.length ? `<section aria-labelledby="optional-heading">
-      <div class="card-head"><h2 class="card-title" id="optional-heading">${tx('Optional')}</h2></div>
+      <div class="card-head"><h2 class="card-title" id="optional-heading">${tx('Optional')} — install only if needed</h2></div>
       ${optional.map(renderRuntimeRow).join('')}
     </section>` : ''}
     ${!state.packages.length ? `<div class="empty-state">${state.runtimeLoading ? tx('Verifying local runtime SHA-256 digests…')

@@ -1,4 +1,4 @@
-GINGR v4.0.0 SOURCE — NO EXE INCLUDED
+GINGR v5.0.0 SOURCE — NO EXE INCLUDED
 1. Extract everything. Double-click BUILD-GINGR.cmd in this folder.
 2. Press Enter for Optimized build and installation.
 3. Wait for verified completion. GINGR-Setup.exe appears here.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.0.0
+
+- Add hardware-aware Optimal preset and guarded first-run application.
+- Collapse missing runtime file details; label ETA as rough.
+
 ## 4.0.0
 
 - Isolated graphics probe, explicit stop origin, process timing and shader queue telemetry.

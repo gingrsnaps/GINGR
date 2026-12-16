@@ -1,4 +1,4 @@
-# GINGR v4.0.0 — Adaptive Performance & Stability Edition
+# GINGR v5.0.0 — Adaptive Performance — Source Candidate
 **By GingrSnaps | Powered by VODKA / LARP**
 
 GINGR is an independent Windows compatibility launcher. It requires your own lawfully obtained compatible game files. This source candidate is not a compiled release.
@@ -75,7 +75,7 @@ Graphics presets show a check mark and the selected name, including while settin
 Logs use alternating rows and severity accents, retaining existing filters, copy diagnostics and Open Logs Folder. For a gameplay issue use Logs > Copy diagnostics and Open Logs Folder to retrieve launcher.log and relevant session logs. For compilation issues send GINGR-Build-Diagnostics.zip or the newest timestamped build-logs folder if the ZIP was not created. Review personal paths before sharing. Do not send game files, saves or credentials. Existing build monitoring and compiler profiles are unchanged. No native FPS or compilation speed improvement has been measured in this revision.
 
 ## v3.2 — verify installation and graphics settings
-The sidebar must show **v4.0.0** after installing. Close all old launcher instances before installing. Open the new installation directly rather than an old desktop shortcut. Check the shortcut target and Windows installed-app entry if the sidebar still shows v3.0.0. To compare the installed launcher with the root build (adjust paths if using a custom installation):
+The sidebar must show **v5.0.0** after installing. Close all old launcher instances before installing. Open the new installation directly rather than an old desktop shortcut. Check the shortcut target and Windows installed-app entry if the sidebar still shows v3.0.0. To compare the installed launcher with the root build (adjust paths if using a custom installation):
 
 ```powershell
 Get-FileHash .\GINGR.exe -Algorithm SHA256
@@ -98,11 +98,11 @@ Raw launcher logs now append `received_unix_ms` to each received line. This is l
 ### Release status
 This is a source candidate, not a verified Windows executable. The existing compiler profile and engine resource management remain unchanged from v3.1. See RELEASE-VALIDATION.md for tested and pending work. English fallback strings are used for new labels in non-English locales.
 
-## v4.0.0 — Game does not launch
+## v5.0.0 — Game does not launch
 
 Full preparation remains the default. A successful native preparation with usable shaders may report deferred pipeline checks; Play now continues with a warning. Failed process exits, invalid or absent summaries, zero usable shaders and cache write errors still stop launch. The progress display distinguishes the preparation child from the overall Play request.
 
-After installing, verify v4.0.0 in the sidebar. Click Prepare & play once and wait for the preparation to finish. In Logs → Open Logs Folder, inspect launcher.log for `Mandatory preparation started`, `Mandatory preparation accepted; launching game process`, `Spawned Play pid=` and `Phase Play exited`. If the handoff never appears, send the complete latest launcher.log, including the preparation summary and exit status. If the game child starts but exits, send the same log and any crash report. Keep existing saves and caches. Do not repeatedly cancel and restart preparation.
+After installing, verify v5.0.0 in the sidebar. Click Prepare & play once and wait for the preparation to finish. In Logs → Open Logs Folder, inspect launcher.log for `Mandatory preparation started`, `Mandatory preparation accepted; launching game process`, `Spawned Play pid=` and `Phase Play exited`. If the handoff never appears, send the complete latest launcher.log, including the preparation summary and exit status. If the game child starts but exits, send the same log and any crash report. Keep existing saves and caches. Do not repeatedly cancel and restart preparation.
 
 This is a source candidate; Windows compilation and gameplay remain unverified.
 
@@ -114,7 +114,7 @@ Preparation uses a conservative initial worker cap based on detected logical CPU
 
 ### First launch and diagnostics
 
-1. Extract into a fresh directory and run BUILD-GINGR.cmd. Choose default Option 2. Install GINGR-Setup.exe only after the build reports success. Confirm v4.0.0 in the sidebar.
+1. Extract into a fresh directory and run BUILD-GINGR.cmd. Choose default Option 2. Install GINGR-Setup.exe only after the build reports success. Confirm v5.0.0 in the sidebar.
 2. Select Balanced (Series S, 1080p, DLSS Quality, frame generation off), or Maximum Stability for diagnosis. Target 30 native FPS; actual performance must be measured. Disable optional mods and MFG Unlocker for the first test.
 3. Select Prepare shaders only, wait for completion, then Prepare & play. Do not click the primary button again while active: it becomes Cancel/Stop. A repeat preparation can reuse compatible entries but still scans archives.
 4. Open Logs > Open Logs Folder. Auto-scroll is now an explicit follow preference; turn it off before reading older lines. Jump to latest returns to the end. Copy diagnostics for redacted sharing. Raw launcher.log includes local paths; inspect before sharing.
@@ -124,3 +124,19 @@ Preparation uses a conservative initial worker cap based on detected logical CPU
 ### Release boundaries
 
 This is a source candidate, not a verified Windows release. The graphics probe, preparation worker limits, log-follow changes and diagnostics require native testing. No new adaptive gameplay optimizer, texture preloading system, persistent readiness manifest, automatic recovery, installer rollback, full diagnostic ZIP for gameplay, or additional upstream merge is included. Existing F9/F10, build dashboard, presets, donation controls and upstream resource management are retained. See RELEASE-VALIDATION.md.
+
+## v5.0 automatic configuration and limitations
+
+Optimal (Auto) is a new selectable preset. On a fresh Windows setup, before the first preparation or play, the launcher attempts to apply it if hardware detection is complete, no preset has been selected and the title settings are empty. Existing installations and nonempty settings are deliberately preserved; select Optimal manually once after upgrading. The profile uses the existing supported engine choices and targets 30 native FPS, not a measured guarantee. The browser screen dimensions are only a display heuristic, not native monitor enumeration. A detected wide screen of at least 3440×1440 with at least 7 GiB VRAM selects 3440×1440 and ultrawide; otherwise it selects 1080p. Mixed DPI, smaller ultrawide and multi-monitor setups may need manual correction.
+
+For RTX 3070 / i9-10900K / 32 GB, begin with Series S, DLSS Quality at 1080p or Balanced at wide output, FG off, full preparation, automatic gameplay workers. Do not enable unsigned or unsupported optional runtimes. Use System → Install recommended and the existing PC recommendations; review administrator/reboot prompts.
+
+### Startup and diagnostics
+
+The supplied v4 log shows three successful D3D12 probes and three IPC stop requests, not a confirmed compiler crash. The longest run reached 22,818/25,985 work items after 952 seconds. Leave preparation running; the ETA is a rough estimate and late shaders may take much longer. Full preparation remains mandatory; no unsafe bypass or simultaneous engine launch is introduced.
+
+Open Logs → Open Logs Folder and collect the complete launcher.log, including the final preparation summary, exit status and gameplay process start. For build failures attach GINGR-Build-Diagnostics.zip from the build output. Review logs for private paths before sharing. Keep saves and cache intact; use the existing Saves page backup/import/restore features with the game closed.
+
+### Release status
+
+This is a partial v5 source candidate. Native Windows compilation, installation and gameplay are not verified. Persistent cache readiness, adaptive calibration, native monitor enumeration, transactional settings rollback, automatic runtime installation, progressive engine loading, save backup automation and new overlay telemetry are not implemented. See RELEASE-VALIDATION.md.

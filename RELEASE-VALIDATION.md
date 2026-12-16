@@ -1,9 +1,7 @@
-# GINGR v4.0.0 source candidate
+# v5.0.0 validation
 
-Base: complete v3.2.1 launch-fix archive. No external upstream source merge.
+Implemented: Optimal preset, guarded first-run application, supported-resolution heuristic, optional runtime detail disclosure, rough ETA wording, version alignment. Existing LARP/VODKA engine, saves and build paths preserved. No new engine optimization or measured FPS improvement.
 
-Implemented: offline device probe; phase labels in raw logs; stop-request and terminal evidence; 10-second supervisor heartbeat; hardware and argument logging; conservative preparation worker cap; queue telemetry after discovery; engine error-chain output; optional MFG default off; offline preparation excludes explicit Streamline/MFG environment; log category follows active phase; explicit log follow with post-render correction and scroll-container CSS; updated version and documentation.
+161 frontend tests passed; one logs module blocked by missing @tauri-apps/api. Windows Rust build and gameplay not tested. New locale strings use English fallback. Existing settings writes are separate queues, not atomic across files. First-run automation is intentionally conservative and may require manual selection if settings already exist or detection is pending.
 
-Validation: 161 frontend tests passed; logs.test.mjs blocked by unavailable @tauri-apps/api. Native Rust/Windows build and WebView behavior untested. No executable included. No FPS or build-speed measurements. See docs/v4.0-tests.log.
-
-Required next: Windows build; standalone Full preparation beyond 60 seconds; cancel and retry; verify phase exit and game spawn; test scroll follow and filters; benchmark cold/warm preparation, native FPS and memory. The original exit code 1 remains unexplained; this release does not claim to fix its root cause. Pending features are listed in README.
+Pending: native monitor enumeration, cache readiness and resumability verification, progressive loading, adaptive workers and FPS calibration, automatic runtime/system changes, save backup automation, settings transaction rollback, expanded F9/F10, diagnostic ZIP and installer rollback.

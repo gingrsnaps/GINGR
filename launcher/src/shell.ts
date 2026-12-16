@@ -1,6 +1,6 @@
 import { requiredSetupFailure, syncRunnerControls } from './runner-settings'
 import { actionbar, requestPlayAfterFocus, updateActionbar, updateTopbarLiveChip } from './actionbar'
-import { applyGraphicsPreset } from './graphics-presets'
+import { applyGraphicsPreset, lastGraphicsPreset, graphicsPresets, matchesPreset } from './graphics-presets'
 import { confirmAction } from './confirm'
 import { invalidatePreparation, setPlayWhenDone } from './preparation'
 import { checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, showPreviousVersions, showUpdate, updateLocksClose, updateMenu } from './updates'
@@ -360,6 +360,13 @@ async function launchProcess(kind: ProcessKind, playAfter = false): Promise<void
       return
     }
     await flushPendingWrites()
+    // First-run only: preserve existing installations and explicit preset choices.
+    if (needsCache && state.boot?.firstRun && !state.config.linux && !state.hardwarePending && state.hardware && !lastGraphicsPreset() && !Object.keys(state.values).length) {
+      applyGraphicsPreset('optimal')
+      await flushPendingWrites()
+      const optimal = graphicsPresets().find(p => p.id === 'optimal')
+      if (!optimal || !matchesPreset(optimal)) throw new Error('Automatic graphics settings could not be verified. Review Settings and retry.')
+    }
     if (needsCache && edit !== state.cacheEdit) return
     if (revision !== state.updateRevision || state.updateInstalling || !pathsReady(kind, state.pathStates)) return
     if (kind !== 'profile' && requiredSetupFailure()) return

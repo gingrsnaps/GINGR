@@ -1,4 +1,7 @@
 export default {
+  "Optimal (Auto)": "Optimal (Auto)",
+  "Rough estimate: {0} left": "Rough estimate: {0} left",
+  "Missing files": "Missing files",
   "Modified": "Modified",
   "Launch canceled before gameplay": "Launch canceled before gameplay",
   "Low-Spec": "Low-Spec",
