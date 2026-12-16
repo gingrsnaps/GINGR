@@ -177,6 +177,7 @@ export interface Hardware {
 }
 
 export interface ProcessStatus {
+  phase?: ProcessKind
   kind: ProcessKind
   active: boolean
   message: string

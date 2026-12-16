@@ -123,6 +123,19 @@ impl Preparation {
         }
     }
 
+    // A successful native preparer may defer pipeline checks to gameplay.
+    // Never relax cache integrity, missing summaries or zero usable shaders.
+    pub(super) fn launch_outcome(&self, mode: &str) -> (bool, String) {
+        if self.cache_errors == 0 && !self.malformed
+            && let Some((done, total, pipelines)) = self.report
+            && done > 0 && total >= done
+            && (self.failures > 0 || (mode != "fast" && pipelines == 0))
+        {
+            return (false, format!("Preparation warning: {done}/{total} shaders prepared, {pipelines} pipelines validated, {} pipeline checks failed. Remaining pipelines may compile during play.", self.failures));
+        }
+        self.outcome(mode)
+    }
+
     pub(super) fn outcome(&self, mode: &str) -> (bool, String) {
         if self.cache_errors > 0 {
             return (

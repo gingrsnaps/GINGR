@@ -1,4 +1,4 @@
-# GINGR v3.2.0 — Adaptive Performance & Stability Edition
+# GINGR v3.2.1 — Adaptive Performance & Stability Edition
 **By GingrSnaps | Powered by VODKA / LARP**
 
 GINGR is an independent Windows compatibility launcher. It requires your own lawfully obtained compatible game files. This source candidate is not a compiled release.
@@ -75,7 +75,7 @@ Graphics presets show a check mark and the selected name, including while settin
 Logs use alternating rows and severity accents, retaining existing filters, copy diagnostics and Open Logs Folder. For a gameplay issue use Logs > Copy diagnostics and Open Logs Folder to retrieve launcher.log and relevant session logs. For compilation issues send GINGR-Build-Diagnostics.zip or the newest timestamped build-logs folder if the ZIP was not created. Review personal paths before sharing. Do not send game files, saves or credentials. Existing build monitoring and compiler profiles are unchanged. No native FPS or compilation speed improvement has been measured in this revision.
 
 ## v3.2 — verify installation and graphics settings
-The sidebar must show **v3.2.0** after installing. Close all old launcher instances before installing. Open the new installation directly rather than an old desktop shortcut. Check the shortcut target and Windows installed-app entry if the sidebar still shows v3.0.0. To compare the installed launcher with the root build (adjust paths if using a custom installation):
+The sidebar must show **v3.2.1** after installing. Close all old launcher instances before installing. Open the new installation directly rather than an old desktop shortcut. Check the shortcut target and Windows installed-app entry if the sidebar still shows v3.0.0. To compare the installed launcher with the root build (adjust paths if using a custom installation):
 
 ```powershell
 Get-FileHash .\GINGR.exe -Algorithm SHA256
@@ -97,3 +97,11 @@ Raw launcher logs now append `received_unix_ms` to each received line. This is l
 
 ### Release status
 This is a source candidate, not a verified Windows executable. The existing compiler profile and engine resource management remain unchanged from v3.1. See RELEASE-VALIDATION.md for tested and pending work. English fallback strings are used for new labels in non-English locales.
+
+## v3.2.1 — Game does not launch
+
+Full preparation remains the default. A successful native preparation with usable shaders may report deferred pipeline checks; Play now continues with a warning. Failed process exits, invalid or absent summaries, zero usable shaders and cache write errors still stop launch. The progress display distinguishes the preparation child from the overall Play request.
+
+After installing, verify v3.2.1 in the sidebar. Click Prepare & play once and wait for the preparation to finish. In Logs → Open Logs Folder, inspect launcher.log for `Mandatory preparation started`, `Mandatory preparation accepted; launching game process`, `Spawned Play pid=` and `Phase Play exited`. If the handoff never appears, send the complete latest launcher.log, including the preparation summary and exit status. If the game child starts but exits, send the same log and any crash report. Keep existing saves and caches. Do not repeatedly cancel and restart preparation.
+
+This is a source candidate; Windows compilation and gameplay remain unverified.

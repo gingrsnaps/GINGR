@@ -439,7 +439,9 @@ async function refreshSetup(): Promise<void> {
 
 function handleProcessStatus(payload: DiagnosticStatus): void {
   const wasActive = !!state.process?.active
+  const previousPhase = state.process?.phase
   state.process = payload
+  if (wasActive && payload.active && payload.phase && payload.phase !== previousPhase) resetLiveMetrics(payload.phase)
   if (state.tab === 'Mods' && wasActive !== state.process.active) renderPane()
   if (state.process.active && !wasActive) {
     resetLiveMetrics(state.process.kind)

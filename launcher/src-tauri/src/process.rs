@@ -67,6 +67,8 @@ impl Kind {
 #[serde(rename_all = "camelCase")]
 struct Status {
     kind: Kind,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    phase: Option<Kind>,
     active: bool,
     message: String,
     done: Option<u64>,

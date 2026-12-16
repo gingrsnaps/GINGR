@@ -233,3 +233,18 @@ fn bounded_reader_drains_oversized_records_under_backpressure() {
     );
     worker.join().unwrap();
 }
+
+#[test]
+fn native_launch_allows_deferred_pipelines_but_not_invalid_preparation() {
+    let mut p = Preparation::default();
+    assert!(p.launch_outcome("full").0);
+    p.observe(&Line { source: "stdout", text: "prepared 2/2 shaders (2 cached, 0 newly translated, 0 pipelines, 0 skipped)".into() });
+    p.observe(&Line { source: "stderr", text: "Shader preparation: 2 pipeline checks failed. These pipelines may need to compile during play.".into() });
+    assert!(p.outcome("full").0);
+    assert!(!p.launch_outcome("full").0);
+    p.observe(&Line { source: "stderr", text: "Shader preparation: 1 shader cache errors.".into() });
+    assert!(p.launch_outcome("full").0);
+    let mut p = Preparation::default();
+    p.observe(&Line { source: "stdout", text: "prepared 0/0 shaders (no shader containers found)".into() });
+    assert!(p.launch_outcome("full").0);
+}

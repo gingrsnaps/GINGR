@@ -542,6 +542,7 @@ fn every_action_removes_stale_managed_values_and_inherits_user_overrides() {
 fn process_status_and_batched_log_payloads() {
     let mut status = Status {
         kind: Kind::Shaders,
+        phase: None,
         active: true,
         message: "Preparing".into(),
         done: Some(1),

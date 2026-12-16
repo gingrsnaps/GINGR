@@ -40,10 +40,10 @@ function resetLiveMetrics(kind: ProcessKind): void {
 
 function ingestLogMetrics(line: LogLine): void {
   const text = line.text
-  if (state.process?.active && state.process.kind === 'play') {
+  if (state.process?.active && (state.process.phase ?? state.process.kind) === 'play') {
     updateFrameMetrics(state.telemetry, text)
   }
-  if (state.process?.active && state.process.kind === 'shaders' && state.shaderStats.ingest(text)) updateShaderDrawer()
+  if (state.process?.active && (state.process.phase ?? state.process.kind) === 'shaders' && state.shaderStats.ingest(text)) updateShaderDrawer()
 }
 
 function updateShaderDrawer(): void {
@@ -54,7 +54,7 @@ function updateShaderDrawer(): void {
     if (state.shaderResult) summary.textContent = state.shaderStats.summary(state.shaderResult.interrupted, t, getLanguage())
   }
   const drawer = el('shader-drawer')
-  const show = !!state.process?.active && state.process.kind === 'shaders'
+  const show = !!state.process?.active && (state.process.phase ?? state.process.kind) === 'shaders'
   if (drawer) drawer.hidden = !show
   const limitEl = el('shader-compile-limit')
   if (limitEl) {
@@ -123,14 +123,14 @@ function updateShaderDrawer(): void {
 }
 
 function isPlaying(): boolean {
-  return !!state.process?.active && state.process.kind === 'play'
+  return !!state.process?.active && (state.process.phase ?? state.process.kind) === 'play'
 }
 
 function playHeading(): [string, string] {
   if (isPlaying()) return [t('Playing'), t('Changes here apply the next time you start the game. Press F10 in game to change settings now.')]
   if (showFirstRun()) return [t('Set up GINGR'), firstRunSubtitle()]
-  if (state.process?.active && state.process.kind === 'shaders') {
-    return [t('Preparing shaders'), playWhenDone()
+  if (state.process?.active && (state.process.phase ?? state.process.kind) === 'shaders') {
+    return [t('Preparing shaders'), (playWhenDone() || state.process.kind === 'play')
       ? t('The game starts when preparation finishes.')
       : t('You can change settings while shaders are prepared.')]
   }
@@ -147,7 +147,7 @@ function renderFactsBarInner(): string {
   const checked = state.runtimesChecked && !!recommended.length
   const problems = state.setupChecks.filter(check => check.status === 'bad' || check.status === 'warn').length
   const gameProblem = state.setupChecks.some(check => check.id === 'gamefiles' && check.status === 'bad')
-  const preparing = state.process?.active && state.process.kind === 'shaders'
+  const preparing = state.process?.active && (state.process.phase ?? state.process.kind) === 'shaders'
   const ready = shadersReady()
   const fact = (id: string, dot: string, label: string, action: string): string => `
     <button type="button" class="fact-item clickable" id="fact-${id}" ${action}>

@@ -39,6 +39,7 @@ impl Status {
     fn starting(kind: Kind) -> Self {
         Self {
             kind,
+            phase: None,
             active: true,
             message: String::new(),
             done: None,
@@ -332,11 +333,12 @@ impl Runner {
         // Enforce preparation in the backend for every Play request, including IPC.
         // The upstream preparer reuses valid cache entries.
         if kind == Kind::Play && !crate::platform::WRAPPED {
+            output.note(format!("Mandatory preparation started; mode={}", config.launch.prepare_mode));
             output.message("Preparing shaders");
             let prep = planned(ctx, config, root, Kind::Shaders, false)?;
             let prepared = self.execute_phase(prep, output, false, Kind::Shaders)?;
             self.check_cancelled()?;
-            let (failed, message) = prepared.diagnostics.preparation.outcome(&config.launch.prepare_mode);
+            let (failed, message) = prepared.diagnostics.preparation.launch_outcome(&config.launch.prepare_mode);
             if !prepared.exit.success() {
                 let (cause, startup, _) = diagnose_exit(Kind::Shaders, &prepared, root, &config.paths.data_dir, if nvidia { Some(0x10de) } else { None });
                 output.status.startup_error = startup;
@@ -347,6 +349,7 @@ impl Runner {
             output.note(message);
             output.status.done = None;
             output.status.total = None;
+            output.note("Mandatory preparation accepted; launching game process.");
             output.message(format!("Starting {}", kind.label()));
         }
         let report = self.execute(
@@ -411,11 +414,15 @@ impl Runner {
         &self, command: Command, output: &mut Output, minimize_window: bool, phase: Kind,
     ) -> Result<RunReport> {
         self.check_cancelled()?;
+        output.status.phase = Some(phase);
         let started = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
             .as_secs();
-        let mut running = crate::platform::RunningChild::spawn(command, &mut output.installation)?;
+        output.note(format!("Spawning {}: {}", phase.label(), command.get_program().to_string_lossy()));
+        let mut running = crate::platform::RunningChild::spawn(command, &mut output.installation)
+            .with_context(|| format!("Could not spawn {} process", phase.label()))?;
+        output.note(format!("Spawned {} pid={}", phase.label(), running.child.id()));
         // The Unix wrapper's PID cannot identify a guest crash record.
         let pid = if !crate::platform::WRAPPED {
             running.child.id()
@@ -440,7 +447,7 @@ impl Runner {
             }
         } else if phase == Kind::Profile {
             output.message("Applying NVIDIA shader profile");
-        } else if !output.status.message.starts_with("Translating") {
+        } else if !output.status.message.starts_with("Translating") && !output.status.message.starts_with("Verifying DirectX") {
             output.message("Preparing shaders");
         }
         let (send, receive) = mpsc::sync_channel(256);

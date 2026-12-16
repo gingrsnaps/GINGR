@@ -42,7 +42,7 @@ function statusText(): string {
   if (state.stopping) return t('Stopping…')
   if (state.process?.active) {
     if (state.process.kind === 'profile') return t('NV Profile…')
-    if (state.process.kind === 'shaders') return ''
+    if ((state.process.phase ?? state.process.kind) === 'shaders') return ''
     const start = state.telemetry.startedAt
     return t('Running · {0}', start ? formatDuration(Date.now() - start) : '00:00')
   }
@@ -79,8 +79,8 @@ function updateActionbar(): void {
   const main = el<HTMLButtonElement>('topbar-launch')
   if (!main) return
   const active = !!state.process?.active
-  const playing = active && state.process?.kind === 'play'
-  const preparing = active && state.process?.kind === 'shaders'
+  const playing = active && (state.process?.phase ?? state.process?.kind) === 'play'
+  const preparing = active && (state.process?.phase ?? state.process?.kind) === 'shaders'
   const blocked = state.stopping || state.starting || state.runtimeBusy || state.updateInstalling || !!state.setupBusy
   const label = active
     ? state.stopping ? (playing ? t('Stopping…') : t('Canceling…')) : playing ? t('Stop game') : t('Cancel')
@@ -107,7 +107,7 @@ function updateActionbar(): void {
   if (state.config.linux) prepare.hidden = false
   el<HTMLButtonElement>('prepare-play')!.disabled = blocked || active || !firstRunReady() || !pathsReady('shaders', state.pathStates)
   el('shader-progress')!.hidden = !preparing
-  el('play-after-label')!.hidden = !preparing
+  el('play-after-label')!.hidden = !preparing || state.process?.kind === 'play'
   const after = el<HTMLInputElement>('play-after')!
   after.checked = playWhenDone()
   after.disabled = !firstRunReady() || state.stopping

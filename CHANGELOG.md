@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.1
+
+- Allow successful native shader preparation with deferred pipeline warnings to proceed to gameplay; preserve hard failure checks.
+- Expose active child phase separately from the overall Play operation; record spawn and handoff events.
+
 ## 3.2.0
 
 - Retain last selected graphics preset with modified and save-failure states.

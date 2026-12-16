@@ -213,6 +213,7 @@ fn startup_recovery_is_separate_from_the_original_process_message() {
     ] {
         let status = serde_json::to_value(Status {
             kind: Kind::Play,
+            phase: None,
             active: false,
             failed: true,
             cancelled: false,
