@@ -1,4 +1,6 @@
 export default {
+  "Modified": "Modified",
+  "Launch canceled before gameplay": "Launch canceled before gameplay",
   "Low-Spec": "Low-Spec",
   "High Quality": "High Quality",
   "Waiting for work totals…": "Waiting for work totals…",
@@ -1384,5 +1386,12 @@ export default {
   "You're up to date": "Hai già l’ultima versione",
   "Your settings, saves and shader cache are kept.": "Le impostazioni, i salvataggi e la cache degli shader verranno mantenuti.",
   "{0} {1} + {0} FG 2×": "{0} {1} + {0} FG (2×)",
-  "{0} · {1} video memory": "{0} · {1} di memoria video"
+  "{0} · {1} video memory": "{0} · {1} di memoria video",
+  "Set up GINGR": "Set up GINGR",
+  "GINGR finds most things on its own.": "GINGR finds most things on its own.",
+  "Compatibility engine found": "Compatibility engine found",
+  "Compatibility engine": "Compatibility engine",
+  "Play (checks preparation)": "Play (checks preparation)",
+  "Selected": "Selected",
+  "System RAM": "System RAM",
 } satisfies Record<string, string>

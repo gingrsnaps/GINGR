@@ -1,6 +1,8 @@
 // Full Korean (ko) launcher translations for VODKA.
 // English source text is the fallback and the lookup key. Keep numbered placeholders ({0}, {1}, ...) intact.
 export default {
+  "Modified": "Modified",
+  "Launch canceled before gameplay": "Launch canceled before gameplay",
   "Low-Spec": "Low-Spec",
   "High Quality": "High Quality",
   "Waiting for work totals…": "Waiting for work totals…",
@@ -1597,5 +1599,12 @@ export default {
   "You're up to date": "최신 버전입니다",
   "Your settings, saves and shader cache are kept.": "설정, 저장 데이터, 셰이더 캐시는 유지됩니다.",
   "{0} {1} + {0} FG 2×": "{0} {1} + {0} 2× 프레임 생성",
-  "{0} · {1} video memory": "{0} · 비디오 메모리 {1}"
+  "{0} · {1} video memory": "{0} · 비디오 메모리 {1}",
+  "Set up GINGR": "Set up GINGR",
+  "GINGR finds most things on its own.": "GINGR finds most things on its own.",
+  "Compatibility engine found": "Compatibility engine found",
+  "Compatibility engine": "Compatibility engine",
+  "Play (checks preparation)": "Play (checks preparation)",
+  "Selected": "Selected",
+  "System RAM": "System RAM",
 } satisfies Record<string, string>

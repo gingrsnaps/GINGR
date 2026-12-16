@@ -68,6 +68,7 @@ function saveConfig(flashLabel?: string, edit?: ConfigEdit, retryEdit?: () => Pr
     .finally(() => {
       state.savingCount = Math.max(0, state.savingCount - 1)
       updateSyncPill()
+      if (state.tab === 'Play' && state.savingCount === 0) views.updateQuickGraphics?.()
     })
   return write
 }
@@ -112,6 +113,7 @@ function flushSettingWrites(flashLabel?: string): Promise<void> {
     .finally(() => {
       state.savingCount = Math.max(0, state.savingCount - 1)
       updateSyncPill()
+      if (state.tab === 'Play' && state.savingCount === 0) views.updateQuickGraphics?.()
       if (failed) void refreshSettings()
     })
   return state.settingsQueue
@@ -167,7 +169,7 @@ async function refreshSettings(report = false): Promise<void> {
     const changed = JSON.stringify(snapshot) !== JSON.stringify(state.values)
     state.values = snapshot
     if (changed) {
-      if (state.tab === 'Play') views.updateQuickGraphics()
+      if (state.tab === 'Play') views.updateQuickGraphics?.()
       else if (state.tab === 'Settings' && (state.search || state.changedOnly || state.settingsTab !== 'folders')) views.refreshSettingsViewPreservingFocus()
     }
     if (report) setNotice(t('Reloaded settings.ini from disk.'))

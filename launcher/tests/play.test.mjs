@@ -13,7 +13,7 @@ const names = ['getFieldDimState', 'runAction', 'upscalingPresetLabel', 'applyGr
   'setPlayWhenDone', 'playWhenDone', 'preparationInputs', 'preparationPaths', 'shadersReady', 'isPlaying',
   'playHeading', 'statusText', 'updateTopbarLiveChip', 'updateActionbar', 'updateShaderDrawer', 'runtimeNote', 'dlssFgStackState',
   'requestPlayAfterFocus', 'renderFactsBarInner']
-const variables = ['TITLE_CASE', 'profiles', 'snapshotKey', 'snapshot', 'activeInputs', 'preparedInputs', 'launchAfter', 'focusAfterStart']
+const variables = ['TITLE_CASE', 'profiles', 'snapshotKey', 'snapshot', 'selectedPreset', 'activeInputs', 'preparedInputs', 'launchAfter', 'focusAfterStart']
 const parts = statements.filter(node =>
   (ts.isFunctionDeclaration(node) && names.includes(node.name?.text)) ||
   (ts.isVariableStatement(node) && variables.includes(node.declarationList.declarations[0].name.getText())))
@@ -119,7 +119,7 @@ test('footer has no idle status, can cancel with missing data, and estimates rem
   assert.equal(s.statusText(), '')
   assert.equal(s.playHeading()[0], 'Play')
   s.firstRunPending = true
-  assert.deepEqual([...s.playHeading()], ['Set up VODKA', 'VODKA finds most things on its own.'])
+  assert.deepEqual([...s.playHeading()], ['Set up GINGR', 'GINGR finds most things on its own.'])
   assert.equal(s.statusText(), '')
   s.firstRunPending = false
   s.ready = false
@@ -249,4 +249,16 @@ test('low memory and unknown hardware use conservative settings', () => {
   assert.equal(s.writes.at(-1).frame_rate, '30')
   s.hardware = undefined; s.applyGraphicsPreset('performance')
   assert.equal(s.writes.at(-1).upscaler, 'fsr')
+})
+
+test('selected preset remains matched while writes are pending, and save failure clears confirmation', () => {
+  const s = fixture()
+  s.applyGraphicsPreset('balanced')
+  s.savingCount = 2
+  assert.equal(s.graphicsPresets().find(s.matchesPreset).id, 'balanced')
+  s.saveError = { message: 'write failed' }
+  assert.equal(s.graphicsPresets().find(s.matchesPreset), undefined)
+  s.saveError = undefined
+  s.savingCount = 0
+  assert.equal(s.graphicsPresets().find(s.matchesPreset).id, 'balanced')
 })

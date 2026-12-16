@@ -81,12 +81,19 @@ function graphicsSnapshot(): string {
 
 const snapshotKey = 'gingr.graphicsPreset'
 let snapshot: string | null = null
-function matchesPreset({ launch, settings }: GraphicsPreset): boolean {
-  if (state.hardwarePending || state.savingCount > 0 || state.saveError) return false
-  if (!snapshot) {
-    try { snapshot = localStorage.getItem(snapshotKey) } catch { /* session only */ }
+let selectedPreset: string | null = null
+function lastGraphicsPreset(): string | null {
+  if (!selectedPreset) {
+    try { selectedPreset = localStorage.getItem(snapshotKey + '.id') } catch { /* session only */ }
   }
-  return (!snapshot || snapshot === graphicsSnapshot()) &&
+  return selectedPreset
+}
+function matchesPreset({ launch, settings, id }: GraphicsPreset & { id?: string }): boolean {
+  if (state.hardwarePending || state.saveError) return false
+  if (!snapshot) {
+    try { snapshot = localStorage.getItem(snapshotKey); selectedPreset = localStorage.getItem(snapshotKey + ".id") } catch { /* session only */ }
+  }
+  return (!selectedPreset || !id || selectedPreset === id) && (!snapshot || snapshot === graphicsSnapshot()) &&
     Object.entries(launch).every(([key, value]) => state.config.launch[key as keyof LaunchOptions] === value) &&
     Object.entries(settings).every(([key, value]) => settingValue(key) === value)
 }
@@ -108,8 +115,9 @@ function applyGraphicsPreset(id: string): void {
   const preset = graphicsPresets().find(item => item.id === id)
   if (!preset || state.hardwarePending) return
   applyPreset(preset, presetOverrides().length ? preset.description : t(preset.label))
+  selectedPreset = id
   snapshot = graphicsSnapshot()
-  try { localStorage.setItem(snapshotKey, snapshot) } catch { /* session only */ }
+  try { localStorage.setItem(snapshotKey, snapshot); localStorage.setItem(snapshotKey + ".id", id) } catch { /* session only */ }
   views.refreshSettingsViewPreservingFocus()
 }
 
@@ -136,4 +144,4 @@ function applyBestPreset(): void {
   views.refreshSettingsViewPreservingFocus()
 }
 
-export { applyBestPreset, applyGraphicsPreset, graphicsPresets, matchesPreset, presetOverrides, upscalingPresetLabel }
+export { lastGraphicsPreset, applyBestPreset, applyGraphicsPreset, graphicsPresets, matchesPreset, presetOverrides, upscalingPresetLabel }

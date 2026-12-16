@@ -265,7 +265,7 @@ if ($SkipBuild) {
         Set-Content -LiteralPath (Join-Path $TargetDir 'gingr-build-id.txt') -Value $buildId -Encoding ascii
     }
     $lto = switch ($BuildProfile) { 'Fast' { 'false' } 'Balanced' { 'thin' } default { 'fat' } }
-    $units = switch ($BuildProfile) { 'Fast' { '16' } 'Balanced' { '8' } default { '1' } }
+    $units = switch ($BuildProfile) { 'Fast' { '16' } 'Balanced' { '16' } default { '1' } }
     Write-Host "Runtime profile: $BuildProfile (LTO=$lto, codegen units=$units)"
     $dxc = Find-Dxc
     & $dxc -help | Out-Null

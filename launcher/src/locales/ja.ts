@@ -1,6 +1,8 @@
 // Full Japanese (ja) launcher translations for VODKA.
 // English source text is the fallback and the lookup key. Keep numbered placeholders ({0}, {1}, ...) intact.
 export default {
+  "Modified": "Modified",
+  "Launch canceled before gameplay": "Launch canceled before gameplay",
   "Low-Spec": "Low-Spec",
   "High Quality": "High Quality",
   "Waiting for work totals…": "Waiting for work totals…",
@@ -1546,5 +1548,12 @@ export default {
   "{0}. VODKA is tuned and tested on NVIDIA only.": "{0}。VODKA は NVIDIA でのみ調整とテストを行っています。",
   "{0}. VODKA is tuned and tested on NVIDIA only; AMD cards often crash in the shader compiler. LarpCity has a separate AMD build.": "{0}。VODKA は NVIDIA でのみ調整とテストを行っています。AMD のカードはシェーダーコンパイラーでクラッシュすることがよくあります。LarpCity には AMD 向けの別ビルドがあります。",
   "{0}/{1} runtimes verified": "{0}/{1} ランタイム検証済み",
-  "Press F9 in game for the performance overlay.": "ゲーム中に F9 を押すとパフォーマンスオーバーレイを表示します。"
+  "Press F9 in game for the performance overlay.": "ゲーム中に F9 を押すとパフォーマンスオーバーレイを表示します。",
+  "Set up GINGR": "Set up GINGR",
+  "GINGR finds most things on its own.": "GINGR finds most things on its own.",
+  "Compatibility engine found": "Compatibility engine found",
+  "Compatibility engine": "Compatibility engine",
+  "Play (checks preparation)": "Play (checks preparation)",
+  "Selected": "Selected",
+  "System RAM": "System RAM",
 } satisfies Record<string, string>

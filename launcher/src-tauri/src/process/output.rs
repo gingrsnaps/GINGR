@@ -39,6 +39,7 @@ pub(crate) struct Output {
     pub(super) app: AppHandle,
     pub(super) log: File,
     pub(super) status: Status,
+    pub(super) game_started: bool,
     pub(super) history: Arc<Mutex<crate::diagnostics::History>>,
 }
 
@@ -50,7 +51,8 @@ impl Output {
 
     pub(super) fn lines(&mut self, lines: &[Line]) {
         for line in lines {
-            let _ = writeln!(self.log, "[{}] {}", line.source, line.text);
+            let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis();
+            let _ = writeln!(self.log, "[{}] {} | received_unix_ms={}", line.source, line.text, stamp);
         }
         let events: Vec<_> = lines
             .iter()

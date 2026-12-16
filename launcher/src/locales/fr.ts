@@ -1,6 +1,8 @@
 // Traduction française du lanceur VODKA.
 // La clé est le texte anglais source ; utilisez les mêmes arguments numérotés ({0}, {1}…) dans la traduction.
 export default {
+  "Modified": "Modified",
+  "Launch canceled before gameplay": "Launch canceled before gameplay",
   "Low-Spec": "Low-Spec",
   "High Quality": "High Quality",
   "Waiting for work totals…": "Waiting for work totals…",
@@ -1623,5 +1625,12 @@ export default {
   "You're up to date": "Vous avez la dernière version",
   "Your settings, saves and shader cache are kept.": "Vos paramètres, vos sauvegardes et le cache de shaders seront conservés.",
   "{0} {1} + {0} FG 2×": "{0} {1} + génération d’images {0} 2×",
-  "{0} · {1} video memory": "{0} · {1} de mémoire vidéo"
+  "{0} · {1} video memory": "{0} · {1} de mémoire vidéo",
+  "Set up GINGR": "Set up GINGR",
+  "GINGR finds most things on its own.": "GINGR finds most things on its own.",
+  "Compatibility engine found": "Compatibility engine found",
+  "Compatibility engine": "Compatibility engine",
+  "Play (checks preparation)": "Play (checks preparation)",
+  "Selected": "Selected",
+  "System RAM": "System RAM",
 } satisfies Record<string, string>

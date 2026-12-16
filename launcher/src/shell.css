@@ -1979,3 +1979,23 @@ html[dir="rtl"] .quick-pair .select-wrap:has(#quick-upscaler-mode) { width: 280p
   margin: 0;
   background: var(--raise);
 }
+
+/* GINGR: persistent, accessible preset selection and compact log rows. */
+.gingr-presets { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); width: 100%; gap: 5px; }
+.gingr-presets .seg-btn { min-height: 40px; border: 1px solid transparent; }
+.gingr-presets .seg-btn[aria-checked="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
+.gingr-presets .seg-btn[aria-checked="true"]::before { content: "✓ "; }
+.action-menu button[hidden] { display: none !important; }
+.log-row { padding-block: 4px; border-inline-start: 2px solid transparent; }
+.log-row:nth-child(even) { background: color-mix(in srgb,var(--fg) 3%,transparent); }
+.log-row[data-level="warn"] { border-inline-start-color: var(--warn); }
+.log-row[data-level="error"] { border-inline-start-color: var(--danger); }
+.log-row { content-visibility: auto; contain-intrinsic-size: auto 28px; }
+
+/* v3.2: keep preset labels legible in narrow windows. */
+.gingr-presets .seg-btn { white-space: normal; min-height: 48px; line-height: 1.35; padding: 8px; }
+.gingr-presets .seg-btn small { display: block; font-size: 11px; }
+@media (max-width: 850px) { .gingr-presets { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+.gingr-preset-row { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.gingr-preset-row .quick-pair { width: 100%; }

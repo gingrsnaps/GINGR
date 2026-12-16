@@ -413,7 +413,8 @@ function renderHardware(): string {
     [t('Graphics'), compactGpuName(hw?.gpu)],
     [t('Video memory'), hw?.vramBytes ? formatBytes(hw.vramBytes) : unknown],
     [t('Driver'), version || (driver?.detail ? backendText(driver.detail) : state.setupLoading ? t('Checking…') : t('Not reported'))],
-    [t('CPU'), hw?.logicalCores ? t('{0} threads', hw.logicalCores) : unknown],
+    [t('CPU'), [hw?.cpu, hw?.logicalCores ? t('{0} threads', hw.logicalCores) : null].filter(Boolean).join(' · ') || unknown],
+    [t('System RAM'), hw?.ramBytes ? formatBytes(hw.ramBytes) : unknown],
     [t('OS'), hw?.os || unknown],
   ]
   return `<dl class="system-hardware">${facts.map(([label, value]) =>

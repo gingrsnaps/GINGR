@@ -141,6 +141,7 @@ impl Runner {
             log,
             history: self.history.clone(),
             status: Status::starting(kind),
+            game_started: false,
         };
         let runner = self.clone();
         output.message(format!("Starting {}", kind.label()));
@@ -163,8 +164,10 @@ impl Runner {
             output.status.cancelled =
                 cancelled && result.as_ref().err().is_none_or(|e| e.is::<Cancelled>());
             let message = if output.status.cancelled {
-                if kind == Kind::Play {
+                if kind == Kind::Play && output.game_started {
                     "Game stopped".into()
+                } else if kind == Kind::Play {
+                    "Launch canceled before gameplay".into()
                 } else {
                     "Operation canceled".into()
                 }
@@ -423,6 +426,7 @@ impl Runner {
         let stderr = running.child.stderr.take().unwrap();
 
         if phase == Kind::Play {
+            output.game_started = true;
             output.message(if !crate::platform::WRAPPED {
                 "Game running"
             } else {
@@ -530,8 +534,10 @@ impl Runner {
                 thread::sleep(Duration::from_millis(60));
             }
         }
+        let exit = exit.unwrap();
+        output.note(format!("Phase {} exited: {} (pid {})", phase.label(), exit, pid));
         Ok(RunReport {
-            exit: exit.unwrap(),
+            exit,
             pid,
             started,
             unknown_prepare,

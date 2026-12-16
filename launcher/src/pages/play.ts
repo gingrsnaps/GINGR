@@ -1,7 +1,7 @@
 import { backendText } from '../backend-text'
 import { icons, segmentedTitleControls } from '../controls'
 import { updateFrameMetrics } from '../frameMetrics'
-import { graphicsPresets, matchesPreset, presetOverrides } from '../graphics-presets'
+import { graphicsPresets, lastGraphicsPreset, matchesPreset, presetOverrides } from '../graphics-presets'
 import { getLanguage, t } from '../i18n'
 import {
   compactGpuName,
@@ -128,7 +128,7 @@ function isPlaying(): boolean {
 
 function playHeading(): [string, string] {
   if (isPlaying()) return [t('Playing'), t('Changes here apply the next time you start the game. Press F10 in game to change settings now.')]
-  if (showFirstRun()) return [t('Set up VODKA'), firstRunSubtitle()]
+  if (showFirstRun()) return [t('Set up GINGR'), firstRunSubtitle()]
   if (state.process?.active && state.process.kind === 'shaders') {
     return [t('Preparing shaders'), playWhenDone()
       ? t('The game starts when preparation finishes.')
@@ -183,14 +183,15 @@ function updateFactsBar(): void {
 function renderPresetRow(): { hint: string; control: string } {
   const presets = graphicsPresets()
   const current = presets.find(matchesPreset)
-  const entry = current ?? presets[0]
+  const chosen = presets.find(item => item.id === lastGraphicsPreset()) ?? current
+  const entry = chosen ?? presets[0]
   const buttons = presets.map(item => `
     <button type="button" class="seg-btn" role="radio" id="graphics-${item.id}" data-action="graphics-preset"
-      data-profile="${item.id}" title="${esc(item.description)}" aria-checked="${item === current}"
-      tabindex="${item === entry ? 0 : -1}"${state.hardwarePending ? ' disabled' : ''}>${tx(item.label)}</button>`).join('')
+      data-profile="${item.id}" title="${esc(item.description)}" aria-checked="${item === chosen}"
+      tabindex="${item === entry ? 0 : -1}"${state.hardwarePending ? ' disabled' : ''}>${tx(item.label)}${item === chosen && !current ? ` <small>(${tx("Modified")})</small>` : ""}</button>`).join('')
   return {
-    hint: state.hardwarePending ? t('Detecting…') : current?.description ?? t('Custom mix'),
-    control: `<div class="segmented" role="radiogroup" aria-label="${tx('Preset')}">${buttons}</div>`,
+    hint: state.hardwarePending ? t('Detecting…') : state.saveError ? t('Save failed') : current ? `${t(current.label)} · ${state.savingCount > 0 ? t('Saving…') : t('Selected')} · ${current.description}` : chosen ? `${t(chosen.label)} · ${t("Modified")}` : t('Custom mix'),
+    control: `<div class="segmented gingr-presets" role="radiogroup" aria-label="${tx('Preset')}">${buttons}</div>`,
   }
 }
 
@@ -218,7 +219,7 @@ function renderQuickGraphicsInner(): string {
   // Launcher writes are loaded on startup. Only the in-game F10 menu
   // queues changes in the running process, even for When::Now settings.
   const row = (label: string, hint: string, control: string, note = ''): string => `
-    <div class="quick-item">
+    <div class="quick-item${label === t('Preset') ? ' gingr-preset-row' : ''}">
       <div class="quick-copy">
         <span class="quick-label">${esc(label)}</span>
         ${hint ? `<small class="quick-hint">${esc(hint)}</small>` : ''}
@@ -247,9 +248,16 @@ function renderQuickGraphicsInner(): string {
   </div></details></div>`
 }
 
+const quickGraphicsHtml = new WeakMap<HTMLElement, string>()
 function updateQuickGraphics(): void {
   const host = el('quick-graphics-body')
-  if (host) replaceContent(host, renderQuickGraphicsInner())
+  if (host) {
+    const html = renderQuickGraphicsInner()
+    if (quickGraphicsHtml.get(host) !== html) {
+      replaceContent(host, html)
+      quickGraphicsHtml.set(host, html)
+    }
+  }
   views.updateChrome()
 }
 
