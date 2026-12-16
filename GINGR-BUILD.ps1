@@ -5,24 +5,28 @@ Set-Location $PSScriptRoot
 . "$PSScriptRoot\scripts\check-version.ps1"
 $version=Assert-GingrVersion $PSScriptRoot
 $install=$false
+$ProgressPreference='SilentlyContinue'
+. "$PSScriptRoot\scripts\console-mode.ps1"
 if ($Interactive) {
     Write-Host "`n  GINGR  /  v$version" -ForegroundColor Yellow
     Write-Host '  BY GINGRSNAPS | VODKA / LARP'
     Write-Host ('='*64) -ForegroundColor DarkGray
-    Write-Host '  1  Build & install (Optimized, default)' -ForegroundColor Green
-    Write-Host '  2  Advanced: Maximum engine build & install'
+    Write-Host '  1  Standard build & install' -ForegroundColor Green
+    Write-Host '  2  Performance-ready build & install (default)'
     Write-Host '  3  Advanced: Optimized build only'
     Write-Host '  4  Fast release - development/testing'
     Write-Host '  5  Advanced: Repackage existing Optimized build'
+    Write-Host '  6  Advanced: Maximum compiler optimization'
     Write-Host '  0  Exit'
-    $choice=Read-Host 'Select option [1]'
+    $choice=Read-Host 'Select option [2]'
     switch ($choice) {
         '' {$install=$true}
         '1' {$install=$true}
-        '2' {$BuildProfile='Maximum';$install=$true}
+        '2' {$install=$true}
         '3' {}
         '4' {$BuildProfile='Fast'}
         '5' {$PackageOnly=$true}
+        '6' {$BuildProfile='Maximum';$install=$true}
         '0' {return}
         default {throw 'Invalid option. Run BUILD-GINGR.cmd again.'}
     }
@@ -35,15 +39,18 @@ $session=Join-Path $logDir $stamp
 New-Item -ItemType Directory -Force $session | Out-Null
 $env:GINGR_DIAGNOSTIC_DIR=$session
 $timer=[Diagnostics.Stopwatch]::StartNew()
-$env:GINGR_SIMPLE_BUILD=if ($Interactive -and $choice -in @('','1')) {'1'} else {'0'}
+$env:GINGR_SIMPLE_BUILD=if ($Interactive -and $choice -in @('','1','2')) {'1'} else {'0'}
 $cacheLock=$null
+$consoleState=$null
 $stage='Preflight';$failure=$null;$monitor=$null;$transcribing=$false
 try {
+    $consoleState=Disable-GingrQuickEdit
+    $consoleState | ConvertTo-Json | Set-Content (Join-Path $session 'console-state.json')
     Start-Transcript -Path (Join-Path $session 'build.log');$transcribing=$true
     Write-Host "`n[1/4] Preflight | $BuildProfile" -ForegroundColor Cyan
     $os=Get-CimInstance Win32_OperatingSystem
     $cpu=Get-CimInstance Win32_Processor
-    $hardware=[ordered]@{OS=$os.Caption;Build=$os.BuildNumber;RAMGiB=[math]::Round($os.TotalVisibleMemorySize/1MB,1);CPU=@($cpu | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors);GPU=@(Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion)}
+    $hardware=[ordered]@{OS=$os.Caption;Build=$os.BuildNumber;RAMGiB=[math]::Round($os.TotalVisibleMemorySize/1MB,1);CPU=@($cpu | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors);Architecture=$os.OSArchitecture;FreeRAMMiB=[math]::Round($os.FreePhysicalMemory/1KB);GPU=@(Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion,PNPDeviceID,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate);Storage=@(Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | Select-Object DeviceID,Size,FreeSpace)}
     $hardware | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $session 'system-information.json')
     Write-Host "CPU: $($cpu.Name -join ', ') | RAM: $($hardware.RAMGiB) GiB"
     $drive=(Get-Item $PSScriptRoot).PSDrive
@@ -92,6 +99,7 @@ try {
 } catch {
     $failure=($_ | Out-String); $failure | Set-Content (Join-Path $session 'errors.log');Write-Host "BUILD FAILED ($stage): $failure" -ForegroundColor Red
 } finally {
+    Restore-GingrQuickEdit $consoleState
     if ($monitor) {Stop-Job $monitor -ErrorAction SilentlyContinue;Remove-Job $monitor -Force -ErrorAction SilentlyContinue}
     $timer.Stop()
     $target=if ($env:CARGO_TARGET_DIR) {$env:CARGO_TARGET_DIR} else {Join-Path $PSScriptRoot 'target'}

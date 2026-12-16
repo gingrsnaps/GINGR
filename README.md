@@ -1,4 +1,4 @@
-# GINGR v2.1.0 — Performance & Accessibility Edition
+# GINGR v3.2.0 — Adaptive Performance & Stability Edition
 **By GingrSnaps | Powered by VODKA / LARP**
 
 GINGR is an independent Windows compatibility launcher. It requires your own lawfully obtained compatible game files. This source candidate is not a compiled release.
@@ -9,11 +9,11 @@ GINGR is an independent Windows compatibility launcher. It requires your own law
 - **Source:** extract the entire source ZIP, open the root GINGR folder and double-click BUILD-GINGR.cmd. Press Enter to build and open the installer. Approve required dependency installation. No EXE exists until compilation succeeds.
 
 ## Building from source
-Close running GINGR and game processes first. Use an SSD with ample free space (30 GiB or more is a planning estimate, not a guarantee). Internet is required for missing dependencies. The menu defaults to Optimized; option 2 selects Maximum, option 3 builds Optimized without installing, option 4 is Fast testing, option 5 repackages a matching clean Optimized build. Option 0 exits. Advanced options retain native output; the default filters routine messages while retaining native output in the diagnostic session.
+Close running GINGR and game processes first. Use an SSD with ample free space (30 GiB or more is a planning estimate, not a guarantee). Internet is required for missing dependencies. The menu defaults to option 2 (Performance-ready, Optimized compiler); option 1 also uses Optimized, option 6 selects Maximum, option 3 builds Optimized without installing, option 4 is Fast testing, option 5 repackages a matching clean Optimized build. Option 0 exits. Advanced options retain native output; the default filters routine messages while retaining native output in the diagnostic session.
 
-The progress bar represents estimated stage milestones, not elapsed-time percentage. During Cargo compilation, the display updates approximately every three seconds with reported task counts, current target, elapsed time, CPU activity and time since output. The overall percentage is a bounded task-weighted estimate, not a time prediction; it may remain unchanged during final linking. CPU core-equivalents measure sampled CPU seconds per wall-clock second, not GPU use. RAM is summed process working set and can double-count shared pages. 105/106 and 489/490 are Cargo task counts. Final LLVM optimization or linking can be expensive. Check Task Manager for increasing CPU time in rustc or link before cancelling. A dead-code warning alone does not mean compilation failed. Only verified root publication counts as completion.
+The progress bar represents estimated stage milestones, not elapsed-time percentage. During Cargo compilation, diagnostics sample approximately every three seconds; Simple console prints approximately every 15 seconds and Advanced prints every sample with reported task counts, current target, elapsed time, CPU activity and time since output. The overall percentage is a bounded task-weighted estimate, not a time prediction; it may remain unchanged during final linking. CPU core-equivalents measure sampled CPU seconds per wall-clock second, not GPU use. RAM is summed process working set and can double-count shared pages. 105/106 and 489/490 are Cargo task counts. Final LLVM optimization or linking can be expensive. Check Task Manager for increasing CPU time in rustc or link before cancelling. A dead-code warning alone does not mean compilation failed. Only verified root publication counts as completion.
 
-Optimized uses Thin LTO and eight codegen units for the engine. Maximum uses Fat LTO and one unit; Fast uses no LTO and sixteen units. The launcher independently uses no LTO, sixteen units and optimization level 2. Runtime performance differences have not been benchmarked. The manager selects a conservative job count from available RAM and logical CPU count, unless CARGO_BUILD_JOBS is set. GPU acceleration is not applicable to ordinary Rust compilation.
+Optimized uses Thin LTO and sixteen codegen units for the engine. Maximum uses Fat LTO and one unit; Fast uses no LTO and sixteen units. The launcher independently uses no LTO, sixteen units and optimization level 2. Runtime performance differences have not been benchmarked. The manager selects a conservative job count from available RAM and logical CPU count, unless CARGO_BUILD_JOBS is set. GPU acceleration is not applicable to ordinary Rust compilation.
 
 The default shared Cargo target is `%LOCALAPPDATA%\GINGR\BuildCache\v2-target`; keep it for reuse. Cargo decides which artifacts are reusable. Changing checkout paths, compiler versions or profiles can trigger rebuilds. Shader replacement outputs remain in the source target folder. Do not delete gameplay caches to accelerate compilation.
 
@@ -58,3 +58,42 @@ Donations are optional; all features remain available without payment. Verify th
 
 ## Development and legal
 See BUILDING.md, PERFORMANCE.md, TROUBLESHOOTING.md and RELEASE-VALIDATION.md. The Windows workflow can produce draft release artifacts; test before publishing. GINGR is not affiliated with Rockstar Entertainment, Rockstar Games or Take-Two Interactive. No proprietary game files are distributed. Upstream licenses and attribution are retained in LICENSE and UPSTREAM-README.md. LarpCity source merger remains pending; see docs/LARPCITY-INTEGRATION.md.
+
+## v3.0 reference system and diagnostic recovery
+The reference PC is i9-10900K (10 cores/20 threads), RTX 3070 8 GiB, 32 GiB RAM. Begin at 1080p, Balanced, Series S, DLSS Quality, 75% crowd/traffic, 100% draw distance, 30 native FPS cap, automatic workers and Full preparation. This is a recommendation, not a benchmark or minimum FPS guarantee. Use F9 in representative gameplay; 30 FPS corresponds to 33.33 ms per frame. If GPU-bound reduce internal resolution; if CPU-bound reduce crowd/traffic; if VRAM pressure appears reduce texture detail. Change one setting at a time. Do not force all textures into VRAM. Option 2 uses existing Full preparation when a graphics preset is selected; it does not implement new texture warming or automatic calibration.
+
+If the console title begins with Select, press Esc. The build manager attempts to disable QuickEdit and restore it on exit. No blue progress overlay is required. Simple output is throttled; Advanced output retains compiler messages. The last Cargo task may take minutes. Check `build-logs/<timestamp>/latest-progress.json`, `monitor-heartbeat.txt`, `process-events.jsonl` (Cargo exit status), `observed-processes.jsonl` (sampled process presence, not exact exit events), and raw stderr/stdout. If no ZIP is generated, copy the entire timestamped folder after the build stops. Do not delete the cache or previous installation. The independent monitor can continue writing while the foreground console is paused. A zero CPU sample alone is not proof of failure.
+
+## Release status
+This is a source candidate, not a verified Windows executable. Thin LTO with 16 codegen units is experimental and may rebuild cached artifacts once. No native timing or gameplay improvement is claimed. See RELEASE-VALIDATION.md for outstanding work.
+
+## v3.1 launcher changes
+On Windows the main Prepare & Play button performs mandatory preparation and launches the game. The menu now offers Prepare shaders only, Launch options and Mods instead of duplicate launch actions. On wrapped platforms the distinct Play and Prepare & Play routes remain available. Preparation is still checked on each Windows launch; a warm cache does not mean the check can safely be skipped.
+
+Graphics presets show a check mark and the selected name, including while settings are saving. After manual changes the label becomes Custom mix; reapply a preset to restore its values. Save failed means the selection is not confirmed. Preset identity is stored locally and checked against current settings. System displays CPU model and RAM if the backend reports them. An unavailable HAGS check is informational, not proof of a compatibility failure.
+
+Logs use alternating rows and severity accents, retaining existing filters, copy diagnostics and Open Logs Folder. For a gameplay issue use Logs > Copy diagnostics and Open Logs Folder to retrieve launcher.log and relevant session logs. For compilation issues send GINGR-Build-Diagnostics.zip or the newest timestamped build-logs folder if the ZIP was not created. Review personal paths before sharing. Do not send game files, saves or credentials. Existing build monitoring and compiler profiles are unchanged. No native FPS or compilation speed improvement has been measured in this revision.
+
+## v3.2 — verify installation and graphics settings
+The sidebar must show **v3.2.0** after installing. Close all old launcher instances before installing. Open the new installation directly rather than an old desktop shortcut. Check the shortcut target and Windows installed-app entry if the sidebar still shows v3.0.0. To compare the installed launcher with the root build (adjust paths if using a custom installation):
+
+```powershell
+Get-FileHash .\GINGR.exe -Algorithm SHA256
+Get-ChildItem "$env:LOCALAPPDATA\GINGR" -Filter *.exe | Get-FileHash -Algorithm SHA256
+```
+
+Compare the matching launcher binaries, not the engine or installer. A different hash can indicate a different build; retain the prior installer and do not delete game files, saves or caches. The Windows menu should show Prepare shaders only, Launch options and Mods, with Prepare & play as the primary action. The Linux menu retains its separate actions. Select a graphics preset, wait for saving to finish, then open Settings to inspect the saved values. The selected preset is retained locally; Modified means the current configuration differs from the captured selection or preset values. Save failed takes precedence over confirmation. Existing local selections from older builds may require selecting a preset again. This does not yet implement an atomic transaction across both configuration files or live F10 synchronization.
+
+### Preparation and gameplay troubleshooting
+Your reference log reported 25,985 discovered shaders and stopped at 10,255 processed (39.46%). That is processing progress, not overall launch progress. A successful graphics probe is not a successful game launch. Keep Full preparation enabled and allow it to complete. The engine may reuse compatible cache entries; the launcher still performs mandatory preparation and the separate graphics probe on Windows. Do not force all textures into VRAM. A separate probe is retained for compatibility safety until cache validation can be tested. No new texture warming or adaptive FPS calibration is included.
+
+Raw launcher logs now append `received_unix_ms` to each received line. This is launcher receipt time in Unix milliseconds, not the original engine event time; multiple lines can share a timestamp. Phase exit records include the process ID and exit status. Cancellation before the gameplay process starts is distinguished from stopping a running game process. A spawned game process is not proof that a playable frame was rendered.
+
+### What to send for a problem
+1. For compilation: root `GINGR-Build-Diagnostics.zip`, or the newest complete `build-logs/<session>/` directory if no ZIP exists. Include `latest-progress.json`, `process-events.jsonl`, `monitor-heartbeat.txt`, `live-progress.csv`, `engine-stderr.log`, `launcher-stderr.log`, `build-summary.json` when present.
+2. For launcher/gameplay: use Logs > Open Logs Folder, copy `launcher.log`, and use Copy diagnostics. Include a screenshot of the sidebar version and the selected preset, the exact steps, and whether you canceled preparation. Review paths and personal information before sharing.
+3. For settings: record the preset, the specific modified value, whether the save failed, and the value after restarting the launcher. Do not send saves or original game files.
+4. For FPS: include F9 native FPS, frame time, GPU/CPU readings when available, resolution, preset, and a representative gameplay scenario. A 30 FPS cap does not guarantee 30 FPS. Change one setting at a time.
+
+### Release status
+This is a source candidate, not a verified Windows executable. The existing compiler profile and engine resource management remain unchanged from v3.1. See RELEASE-VALIDATION.md for tested and pending work. English fallback strings are used for new labels in non-English locales.

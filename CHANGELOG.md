@@ -1,3 +1,23 @@
+# Changelog
+
+## 3.2.0
+
+- Retain last selected graphics preset with modified and save-failure states.
+- Hide redundant Windows menu actions at initial render and refresh.
+- Record phase-specific cancellation, process exit and timestamped raw logs.
+
+## 3.1.0
+
+- Remove duplicate Windows launch menu actions; preserve mandatory preparation.
+- Preserve selected graphics preset identity and refresh after settings writes.
+- Show CPU model and RAM when reported; refine setup branding and log styling.
+
+## 3.0.0
+
+- Performance-ready default menu; QuickEdit protection; compact build status and exit journal.
+- Thin LTO with 16 codegen units (experimental build-time tuning).
+- Expanded hardware and recovery documentation.
+
 ## 2.1.0
 
 - Live Cargo task counts, three-second target heartbeat, process CPU and memory sampling, separate raw compiler streams and timestamped progress CSV.
