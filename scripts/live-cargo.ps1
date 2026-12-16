@@ -3,7 +3,7 @@ function Invoke-GingrLiveCargo([string[]]$CargoArgs,[string]$Label,[int]$StartPe
     $session=$env:GINGR_DIAGNOSTIC_DIR
     $temporary=-not $session
     if ($temporary) {$session=Join-Path ([IO.Path]::GetTempPath()) ('gingr-'+[guid]::NewGuid()); New-Item -ItemType Directory $session | Out-Null}
-    $prefix=if ($Label -match 'engine') {'engine'} else {'launcher'}
+    $prefix=if ($Label -match 'native dependencies') {'native-dependencies'} elseif ($Label -match 'engine') {'engine'} else {'launcher'}
     $out=Join-Path $session "$prefix-stdout.log"; $err=Join-Path $session "$prefix-stderr.log"
     $oldWhen=$env:CARGO_TERM_PROGRESS_WHEN; $oldWidth=$env:CARGO_TERM_PROGRESS_WIDTH; $oldColor=$env:CARGO_TERM_COLOR
     $p=$null; $readers=@(); $clock=[Diagnostics.Stopwatch]::StartNew(); $lastOutput=0; $lastBeat=-10; $done=0; $total=0; $target='Starting Cargo'; $previousCpu=@{}; $lastSample=0; $lastPrinted=-60; $lastTarget=''; $exitSeen=$false; $fatalSeen=$false
@@ -14,7 +14,7 @@ function Invoke-GingrLiveCargo([string[]]$CargoArgs,[string]$Label,[int]$StartPe
         $null=$p.Handle
         foreach ($path in @($out,$err)) {
             $stream=[IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::ReadWrite)
-            $readers+= [IO.StreamReader]::new($stream)
+            $readers+= [IO.StreamReader]::new($stream,[Text.Encoding]::UTF8)
         }
         do {
             $p.Refresh()
@@ -77,7 +77,7 @@ function Invoke-GingrLiveCargo([string[]]$CargoArgs,[string]$Label,[int]$StartPe
         if (-not $exitSeen) { [ordered]@{Time=(Get-Date -Format o);Stage=$Label;PID=$p.Id;Event='CargoExited';ExitCode=$code} | ConvertTo-Json -Compress | Add-Content (Join-Path $session 'process-events.jsonl') }
         if ($code -ne 0) {
             Write-Host "`n  Compiler output (last 100 lines):" -ForegroundColor Red
-            Get-Content -LiteralPath $err -Tail 100 | ForEach-Object {Write-Host $_}
+            Get-Content -Encoding UTF8 -LiteralPath $err -Tail 100 | ForEach-Object {Write-Host $_}
             throw "$Label failed (Cargo exit $code). See $prefix-stderr.log."}
         Write-Host "  [OK] $Label completed in $($clock.Elapsed.ToString('hh\:mm\:ss'))" -ForegroundColor Green
     } finally {

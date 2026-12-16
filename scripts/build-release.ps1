@@ -152,7 +152,8 @@ function Invoke-Build([string]$Dir, [hashtable]$Env, [scriptblock]$Command) {
         if ($stageName -match 'cargo build') {
             $argsForCargo=@('build','--release','--locked','--timings')
             $end=85
-            if ($stageName -match '-p larp') {$argsForCargo+=@('-p','larp','--target',$targetTriple);$end=65}
+            if ($stageName -match '-p larp-deflate') {$argsForCargo+=@('-p','larp-deflate','-p','larp-opus','--target',$targetTriple);$end=20}
+            elseif ($stageName -match '-p larp(?:\s|$)') {$argsForCargo+=@('-p','larp','--target',$targetTriple);$end=65}
             Invoke-GingrLiveCargo -CargoArgs $argsForCargo -Label $label -StartPercent $progress -EndPercent $end
         } elseif ($env:GINGR_SIMPLE_BUILD -eq '1' -and $env:GINGR_DIAGNOSTIC_DIR) {
             & $Command 2>&1 | ForEach-Object {
@@ -181,6 +182,18 @@ if ($BuildProfile -ne 'Maximum') { $TargetDir = Join-Path $TargetDir $BuildProfi
 $launcherTargetDir = Join-Path $TargetDir 'launcher'
 $targetTriple = 'x86_64-pc-windows-msvc'
 $launcherDir = Join-Path $repo 'launcher'
+# Use current checkout sources, even if a stale external override exists.
+$env:LARP_OPUS_SRC = (Resolve-Path -LiteralPath (Join-Path $repo 'third-party\opus-1.5.2')).Path
+$env:LARP_DEFLATE_SRC = (Resolve-Path -LiteralPath (Join-Path $repo 'third-party\libdeflate-1.27')).Path
+foreach ($line in Get-Content -LiteralPath (Join-Path $repo 'scripts\native-source-sha256.txt')) {
+    if ($line -notmatch '^([a-f0-9]{64})  (third-party/.+)$') {throw 'Invalid native source manifest'}
+    $expected=$Matches[1]; $relative=$Matches[2]
+    $file=Join-Path $repo $relative
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {throw "Missing native source: $relative"}
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {throw "Native source hash mismatch: $relative. Extract a fresh project ZIP."}
+}
+Write-Host "Verified bundled native sources: $env:LARP_OPUS_SRC | $env:LARP_DEFLATE_SRC"
+
 
 # The commit being released, and a clean checkout so the build matches it.
 $commit = (& git -C $repo rev-parse HEAD).Trim()

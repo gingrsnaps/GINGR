@@ -71,12 +71,18 @@ try {
     $toolchain | Set-Content (Join-Path $session 'toolchain.txt');$toolchain | Write-Host
     if (-not (Test-Path .git)) {
         git init -q; if ($LASTEXITCODE) {throw 'git init failed'}
-        git add -A; if ($LASTEXITCODE) {throw 'git add failed'}
+        git -c core.autocrlf=false -c core.safecrlf=false add -A; if ($LASTEXITCODE) {throw 'git add failed'}
         git -c user.name=GINGR -c user.email=local@gingr.invalid commit -q -m 'GINGR source snapshot'; if ($LASTEXITCODE) {throw 'git commit failed'}
     }
     $dirty=@(git status --porcelain=v1 --untracked-files=all);if ($LASTEXITCODE) {throw 'git status failed'}
     $stage='Compile and package'
-    if (-not $env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR=Join-Path $env:LOCALAPPDATA 'GINGR\BuildCache\v2-target' }
+    # Never reuse compiled build scripts from a different checkout.
+    $cacheBase=if ($env:CARGO_TARGET_DIR) {$env:CARGO_TARGET_DIR} else {Join-Path $env:LOCALAPPDATA 'GINGR\BuildCache\v3-target'}
+    $identity=(Get-Item -LiteralPath $PSScriptRoot).FullName.ToLowerInvariant() + '|' + $version + '|' + ($toolchain -join '|') + '|' + $env:VCToolsVersion + '|' + $env:WindowsSDKVersion
+    $sha=[Security.Cryptography.SHA256]::Create()
+    try {$key=([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($identity)))).Replace('-','').Substring(0,24)} finally {$sha.Dispose()}
+    $env:CARGO_TARGET_DIR=Join-Path $cacheBase $key
+    @("Identity: $identity", "Target: $env:CARGO_TARGET_DIR") | Set-Content (Join-Path $session 'cache-validation.log')
     New-Item -ItemType Directory -Force $env:CARGO_TARGET_DIR | Out-Null
     $cacheLock=[IO.File]::Open((Join-Path $env:CARGO_TARGET_DIR 'gingr-build.lock'),'OpenOrCreate','ReadWrite','None')
     if ((Get-Item $env:CARGO_TARGET_DIR).PSDrive.Free -lt 10GB) {throw 'Insufficient space on build cache drive.'}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.0.1
+
+- Isolate compiled targets by checkout and toolchain; preserve legacy caches.
+- Resolve native sources at runtime and verify bundled source hashes.
+- Correct native-only Cargo arguments and separate diagnostic logs.
+
 ## 6.0.0
 
 - Correct release metadata and add independent release audit.

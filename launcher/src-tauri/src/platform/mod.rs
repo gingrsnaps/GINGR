@@ -62,7 +62,7 @@ pub(crate) fn capabilities(base: &Path, c: &Config) -> Capabilities {
     let root = c.paths.larp_exe.parent().map(Path::to_owned);
     let facts = Capabilities {
         update_mode: "manual",
-        archive: "GINGR-v6.0.0-Portable.zip",
+        archive: "GINGR-v6.0.1-Portable.zip",
         profile: true,
         agility: true,
         shortcut: true,

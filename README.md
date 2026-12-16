@@ -1,4 +1,4 @@
-# GINGR v6.0.0 — Adaptive Performance — Source Candidate
+# GINGR v6.0.1 — Adaptive Performance — Source Candidate
 **By GingrSnaps | Powered by VODKA / LARP**
 
 GINGR is an independent Windows compatibility launcher. It requires your own lawfully obtained compatible game files. This source candidate is not a compiled release.
@@ -75,7 +75,7 @@ Graphics presets show a check mark and the selected name, including while settin
 Logs use alternating rows and severity accents, retaining existing filters, copy diagnostics and Open Logs Folder. For a gameplay issue use Logs > Copy diagnostics and Open Logs Folder to retrieve launcher.log and relevant session logs. For compilation issues send GINGR-Build-Diagnostics.zip or the newest timestamped build-logs folder if the ZIP was not created. Review personal paths before sharing. Do not send game files, saves or credentials. Existing build monitoring and compiler profiles are unchanged. No native FPS or compilation speed improvement has been measured in this revision.
 
 ## v3.2 — verify installation and graphics settings
-The sidebar must show **v6.0.0** after installing. Close all old launcher instances before installing. Open the new installation directly rather than an old desktop shortcut. Check the shortcut target and Windows installed-app entry if the sidebar still shows v3.0.0. To compare the installed launcher with the root build (adjust paths if using a custom installation):
+The sidebar must show **v6.0.1** after installing. Close all old launcher instances before installing. Open the new installation directly rather than an old desktop shortcut. Check the shortcut target and Windows installed-app entry if the sidebar still shows v3.0.0. To compare the installed launcher with the root build (adjust paths if using a custom installation):
 
 ```powershell
 Get-FileHash .\GINGR.exe -Algorithm SHA256
@@ -98,11 +98,11 @@ Raw launcher logs now append `received_unix_ms` to each received line. This is l
 ### Release status
 This is a source candidate, not a verified Windows executable. The existing compiler profile and engine resource management remain unchanged from v3.1. See RELEASE-VALIDATION.md for tested and pending work. English fallback strings are used for new labels in non-English locales.
 
-## v6.0.0 — Game does not launch
+## v6.0.1 — Game does not launch
 
 Full preparation remains the default. A successful native preparation with usable shaders may report deferred pipeline checks; Play now continues with a warning. Failed process exits, invalid or absent summaries, zero usable shaders and cache write errors still stop launch. The progress display distinguishes the preparation child from the overall Play request.
 
-After installing, verify v6.0.0 in the sidebar. Click Prepare & play once and wait for the preparation to finish. In Logs → Open Logs Folder, inspect launcher.log for `Mandatory preparation started`, `Mandatory preparation accepted; launching game process`, `Spawned Play pid=` and `Phase Play exited`. If the handoff never appears, send the complete latest launcher.log, including the preparation summary and exit status. If the game child starts but exits, send the same log and any crash report. Keep existing saves and caches. Do not repeatedly cancel and restart preparation.
+After installing, verify v6.0.1 in the sidebar. Click Prepare & play once and wait for the preparation to finish. In Logs → Open Logs Folder, inspect launcher.log for `Mandatory preparation started`, `Mandatory preparation accepted; launching game process`, `Spawned Play pid=` and `Phase Play exited`. If the handoff never appears, send the complete latest launcher.log, including the preparation summary and exit status. If the game child starts but exits, send the same log and any crash report. Keep existing saves and caches. Do not repeatedly cancel and restart preparation.
 
 This is a source candidate; Windows compilation and gameplay remain unverified.
 
@@ -114,7 +114,7 @@ Preparation uses a conservative initial worker cap based on detected logical CPU
 
 ### First launch and diagnostics
 
-1. Extract into a fresh directory and run BUILD-GINGR.cmd. Choose default Option 2. Install GINGR-Setup.exe only after the build reports success. Confirm v6.0.0 in the sidebar.
+1. Extract into a fresh directory and run BUILD-GINGR.cmd. Choose default Option 2. Install GINGR-Setup.exe only after the build reports success. Confirm v6.0.1 in the sidebar.
 2. Select Balanced (Series S, 1080p, DLSS Quality, frame generation off), or Maximum Stability for diagnosis. Target 30 native FPS; actual performance must be measured. Disable optional mods and MFG Unlocker for the first test.
 3. Select Prepare shaders only, wait for completion, then Prepare & play. Do not click the primary button again while active: it becomes Cancel/Stop. A repeat preparation can reuse compatible entries but still scans archives.
 4. Open Logs > Open Logs Folder. Auto-scroll is now an explicit follow preference; turn it off before reading older lines. Jump to latest returns to the end. Copy diagnostics for redacted sharing. Raw launcher.log includes local paths; inspect before sharing.
@@ -141,7 +141,7 @@ Open Logs → Open Logs Folder and collect the complete launcher.log, including 
 
 This is a partial v5 source candidate. Native Windows compilation, installation and gameplay are not verified. Persistent cache readiness, adaptive calibration, native monitor enumeration, transactional settings rollback, automatic runtime installation, progressive engine loading, save backup automation and new overlay telemetry are not implemented. See RELEASE-VALIDATION.md.
 
-## v6.0.0: Native compiler recovery
+## v6.0.1: Native compiler recovery
 
 Extract the full archive to a new folder and double-click `BUILD-GINGR.cmd`. Press Enter for option 2 (Performance-ready). The build manager initializes the x64 Visual Studio compiler environment and checks C11 atomics, Windows SDK linking, AVX2 compilation and key bundled native sources before compiling the engine. No game files or saves are required to build.
 
@@ -151,9 +151,12 @@ If Cargo fails, the console displays the error context and switches to a failed 
 
 The exact original compiler failure is not known because the detailed stderr was not supplied. The preflight checks are preventive, not proof that the original failure is resolved. Windows build and gameplay validation remain required.
 
-## v6.0.0 compiler hotfix
+## v6.0.1 compiler hotfix
 MSVC 14.51 reported C1189: C atomic support is not enabled. Both the preflight and libdeflate now explicitly enable `/experimental:c11atomics` for native MSVC. No SDK reinstall is indicated by that error alone. Extract into a fresh folder and run BUILD-GINGR.cmd (option 2). If compilation fails, share native-preflight.log and engine-stderr.log from build-logs/<session>, or GINGR-Build-Diagnostics.zip. Opus failure is not yet diagnosed. Windows compilation is unverified. Preserve saves and caches.
 
-## 6.0.0 cross-vendor candidate
+## 6.0.1 cross-vendor candidate
 
 Use BUILD-GINGR.cmd, option 2. Fresh installations attempt Optimal before launch when hardware is available and settings are empty; upgrades preserve manual settings. Select Optimal once to adopt new defaults. RTX uses DLSS, other GPUs use FSR with Reflex off. These are starting heuristics, not measured performance. AMD RDNA2+ remains experimental under upstream; older GPUs and Intel are unverified. A supported CPU and D3D12 capabilities are required. Low-memory systems start conservatively at 720p, stronger systems can use 1440p or supported 3440x1440. The screen probe is browser-based; manually correct the output if needed. Native 30 FPS is a target, not a guarantee. Keep full preparation enabled. Do not delete saves or caches to troubleshoot compiler errors. See RELEASE-VALIDATION.md for unfinished work. The independent release audit is optional for maintainers (Python 3.11+); end users do not need Python. The Windows build still checks all six version declarations itself.
+
+## 6.0.1 build recovery
+Extract to a new folder and run BUILD-GINGR.cmd, option 2. The guided build uses a new checkout/toolchain-specific target directory and leaves v2-target untouched. Native sources are verified against the bundled manifest and resolved from the current checkout. The first build will be slower. If it fails, share GINGR-Build-Diagnostics.zip after reviewing private paths. Native dependency errors now appear in native-dependencies-stderr.log. No automatic destructive cache cleanup or retry is performed. Windows compilation and gameplay remain unverified.
