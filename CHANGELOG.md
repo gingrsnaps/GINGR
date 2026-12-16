@@ -1,9 +1,16 @@
-# GINGR v5.0.2
+# Changelog
+
+## 6.0.0
+
+- Correct release metadata and add independent release audit.
+- Improve conservative cross-vendor Optimal settings, supported display sizes and explicit NVIDIA feature reset.
+- Split native compiler probes and test actual native dependencies before engine build.
+
+## 5.0.2
 
 - Enable MSVC C11 atomics explicitly in native preflight and libdeflate compilation.
 - Preserve Opus and engine code; original Opus failure remains unconfirmed.
 
-# Changelog
 
 ## 5.0.1
 

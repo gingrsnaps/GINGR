@@ -262,3 +262,20 @@ test('selected preset remains matched while writes are pending, and save failure
   s.savingCount = 0
   assert.equal(s.graphicsPresets().find(s.matchesPreset).id, 'balanced')
 })
+
+test('Optimal uses supported 1440p output and disables vendor-only features on Radeon', () => {
+  const s = fixture(false)
+  s.screen = {width:2560,height:1440}
+  s.hardware.gpu = 'Radeon RX 6700 XT'
+  const p = s.graphicsPresets().find(p=>p.id==='optimal')
+  assert.equal(p.launch.resolution,'2560x1440')
+  assert.equal(p.settings.upscaler,'fsr')
+  assert.equal(p.settings.reflex,'off')
+  assert.equal(p.settings.frame_rate,'30')
+  assert.equal(p.settings.frame_generation,'off')
+  s.hardware.vramBytes=4*1073741824
+  const low=s.graphicsPresets().find(p=>p.id==='optimal')
+  assert.equal(low.launch.resolution,'1280x720')
+  assert.equal(low.settings.upscaler_mode,'performance')
+  assert.equal(low.settings.crowd_density,'40%')
+})

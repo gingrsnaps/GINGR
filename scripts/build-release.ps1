@@ -132,7 +132,8 @@ function Invoke-Build([string]$Dir, [hashtable]$Env, [scriptblock]$Command) {
     $stageName = $Command.ToString().Trim()
     $progress=10; $label='Preparing dependencies'
     if ($stageName -match 'run build') {$progress=15;$label='Building interface'}
-    if ($stageName -match 'cargo build.*-p larp') {$progress=20;$label='Building compatibility engine'}
+    if ($stageName -match 'cargo build.*-p larp-deflate') {$progress=15;$label='Building native dependencies'}
+    elseif ($stageName -match 'cargo build.*-p larp') {$progress=20;$label='Building compatibility engine'}
     elseif ($stageName -match 'cargo build') {$progress=65;$label='Building native launcher'}
     if ($stageName -match 'makensis') {$progress=90;$label='Creating installer'}
     Write-Progress -Activity 'GINGR build' -Status $label -PercentComplete $progress
@@ -296,7 +297,16 @@ if ($SkipBuild) {
     Invoke-Build $launcherDir @{ COREPACK_ENABLE_AUTO_PIN = '0' } { & $pnpm[0] @pnpmArgs install --frozen-lockfile }
     Invoke-Build $launcherDir @{ COREPACK_ENABLE_AUTO_PIN = '0' } { & $pnpm[0] @pnpmArgs run build }
 
-    # vodka.exe: fat LTO and one codegen unit, as the published builds are.
+    # Compile native libraries with the same release target and cache as the engine.
+    Invoke-Build $repo @{
+        RUSTFLAGS = '-C target-cpu=x86-64-v3'
+        CARGO_ENCODED_RUSTFLAGS = $null
+        CARGO_TARGET_DIR = $TargetDir
+        CARGO_PROFILE_RELEASE_LTO = $lto
+        CARGO_PROFILE_RELEASE_CODEGEN_UNITS = $units
+    } { cargo build --release --locked -p larp-deflate -p larp-opus --target $targetTriple }
+
+    # Compatibility engine.
     Invoke-Build $repo @{
         DXC = $dxc
         RUSTFLAGS = '-C target-cpu=x86-64-v3'

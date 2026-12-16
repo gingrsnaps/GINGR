@@ -3,7 +3,7 @@ param([switch]$NoOpen, [ValidateSet('Balanced','Fast','Maximum')] [string]$Build
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 . "$PSScriptRoot\scripts\check-version.ps1"
-$version=Assert-GingrVersion $PSScriptRoot
+$version=(Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'VERSION')).Trim()
 $install=$false
 $ProgressPreference='SilentlyContinue'
 . "$PSScriptRoot\scripts\console-mode.ps1"
@@ -47,6 +47,9 @@ try {
     $consoleState=Disable-GingrQuickEdit
     $consoleState | ConvertTo-Json | Set-Content (Join-Path $session 'console-state.json')
     Start-Transcript -Path (Join-Path $session 'build.log');$transcribing=$true
+    $stage='Version validation'
+    $version=Assert-GingrVersion $PSScriptRoot
+    $stage='Preflight'
     Write-Host "`n[1/4] Preflight | $BuildProfile" -ForegroundColor Cyan
     $os=Get-CimInstance Win32_OperatingSystem
     $cpu=Get-CimInstance Win32_Processor

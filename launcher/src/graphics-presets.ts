@@ -36,6 +36,7 @@ function upscalingPreset(nvidia: boolean, mode: string): GraphicsPreset {
   // Compute the writable subset once. Matching, preview and apply must agree.
   for (const [key] of presetOverrides()) delete settings[key]
   if (nvidia) settings.reflex = 'on'
+  else settings.reflex = 'off'
   return { launch: nvidia ? { useMfgUnlocker: false } : {}, settings }
 }
 
@@ -55,8 +56,11 @@ function graphicsPresets() {
     const fast = profile.id === 'performance'
     const stable = profile.id === 'stability'
     const quality = profile.id === 'quality'
-    const mode = optimal && wide ? 'balanced' : low || stable || (constrained && fast) ? 'performance' : fast || constrained ? 'balanced' : 'quality'
-    const density = low ? '40%' : stable ? '50%' : constrained ? '65%' : (quality || high) && cores >= 12 ? '100%' : '75%'
+    const pixels = display ? display.width * display.height : 1920 * 1080
+    const budgetGpu = /\b(?:RTX 20[56]0|RTX 3050|GTX|RX 6[345]00|RX 5500)\b/i.test(hw?.gpu ?? '')
+    const lowMemory = vram < 6 || (ram > 0 && ram < 16)
+    const mode = optimal ? (lowMemory || (budgetGpu && pixels > 2200000) ? 'performance' : constrained || budgetGpu || pixels > 4000000 ? 'balanced' : 'quality') : low || stable || (constrained && fast) ? 'performance' : fast || constrained ? 'balanced' : 'quality'
+    const density = optimal && (cores < 8 || lowMemory) ? '40%' : low ? '40%' : stable ? '50%' : constrained ? '65%' : (quality || high) && cores >= 12 ? '100%' : '75%'
     const launch: Partial<LaunchOptions> = {
       console: quality && vram >= 16 && cores >= 12 && ram >= 32 ? 'series-x' : 'series-s',
       prepareMode: 'full', lazyPipelines: false, useMfgUnlocker: false, subrenderWorkers: 0,
@@ -64,16 +68,16 @@ function graphicsPresets() {
     }
     if (optimal && display) {
       launch.ultrawide = wide && display.width >= 3440 && display.height >= 1440 && vram >= 7
-      launch.resolution = wide && display.width >= 3440 && display.height >= 1440 && vram >= 7 ? '3440x1440' : '1920x1080'
+      launch.resolution = launch.ultrawide ? '3440x1440' : lowMemory ? '1280x720' : display.width >= 2560 && display.height >= 1440 && !constrained && !budgetGpu ? '2560x1440' : display.width >= 1920 && display.height >= 1080 ? '1920x1080' : '1280x720'
     }
     const settings: Values = {
       upscaler: dlss ? 'dlss' : 'fsr', upscaler_mode: mode, frame_generation: 'off',
-      texture_detail: low || vram < 6 ? '2 levels down' : constrained || fast || stable || (optimal && wide) ? '1 level down' : 'full',
-      draw_scale: low ? '70%' : stable || fast || constrained ? '80%' : '100%', crowd_density: density, traffic_density: density,
+      texture_detail: low || vram < 6 ? '2 levels down' : constrained || fast || stable || (optimal && wide && vram < 12) ? '1 level down' : 'full',
+      draw_scale: optimal && lowMemory ? '70%' : low ? '70%' : stable || fast || constrained ? '80%' : '100%', crowd_density: density, traffic_density: density,
       motion_blur: 'off', depth_of_field: high ? 'default' : 'off', frame_warp: 'off', neural_rendering: 'off', ray_reconstruction: 'off',
       frame_rate: low && constrained ? '20' : fast && !constrained ? '40' : '30',
     }
-    if (dlss) settings.reflex = 'on'
+    settings.reflex = dlss ? 'on' : 'off'
     for (const [key] of presetOverrides()) delete settings[key]
     if (state.config.linux?.pins?.frame_rate) delete settings.frame_rate
     return { ...profile, launch, settings, description: `${launch.console} · ${dlss ? 'DLSS' : 'FSR'} ${mode} · ${density} density · ${settings.frame_rate ?? 'Pinned'} FPS target · FG off unless pinned · Starting point, not benchmarked` }

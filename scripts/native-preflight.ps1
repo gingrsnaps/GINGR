@@ -26,9 +26,12 @@ function Initialize-GingrNativeCompiler([string]$Session, [string]$Repo) {
     @'
 #include <stdatomic.h>
 #include <stdint.h>
-#include <windows.h>
 int main(void) { atomic_int x = 0; return atomic_fetch_add(&x, 1); }
 '@ | Set-Content (Join-Path $probe 'c11.c') -Encoding ASCII
+    @'
+#include <windows.h>
+int main(void) { return GetCurrentProcessId() == 0; }
+'@ | Set-Content (Join-Path $probe 'sdk.c') -Encoding ASCII
     @'
 #include <immintrin.h>
 __m256i test(__m256i a, __m256i b) { return _mm256_add_epi32(a,b); }
@@ -36,6 +39,8 @@ __m256i test(__m256i a, __m256i b) { return _mm256_add_epi32(a,b); }
     Push-Location $probe
     try {
         $ErrorActionPreference = 'Continue'
+        & $cl /nologo sdk.c /Fe:sdk.exe 2>&1 | ForEach-Object { Add-Content $log $_.ToString() }
+        if ($LASTEXITCODE -ne 0) { throw "Windows SDK compile/link test failed. See $log" }
         & $cl /nologo /std:c11 /experimental:c11atomics c11.c /Fe:c11.exe 2>&1 | ForEach-Object { Add-Content $log $_.ToString() }
         if ($LASTEXITCODE -ne 0) { throw "C11/Windows SDK compiler test failed. See $log. Inspect the actual compiler output; C11 atomics require /experimental:c11atomics." }
         & $cl /nologo /c /arch:AVX2 avx2.c 2>&1 | ForEach-Object { Add-Content $log $_.ToString() }

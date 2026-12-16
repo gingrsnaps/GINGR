@@ -1,6 +1,7 @@
-# v5.0.2 validation
+# GINGR 6.0.0 source candidate
 
-Source candidate based on v5.0.0. Changes are limited to build orchestration, diagnostics, release metadata and documentation. No engine or graphics behavior changes. The original Cargo exit 101 root cause remains unknown without engine-stderr.log. Native preflight checks MSVC directly, not every possible Cargo compiler override. No Windows PowerShell, MSVC or native game execution available in the packaging environment. No compiled EXE included. Existing v5.0 frontend test results are historical, not new test runs.
+Implemented: corrected changelog metadata; independent read-only version audit; version validation inside diagnostic session; separated SDK and C11 probes; actual native dependency compilation before full engine; conservative cross-vendor Optimal settings with supported 720p/1080p/1440p/3440x1440 outputs; explicit Reflex off for non-RTX. Existing guarded first-run automation, save management, shader preparation and upstream engine preserved.
 
-## v5.0.2 validation
-Targeted source correction for observed C1189. Native Windows execution and original Opus failure remain unverified. Prior test results are historical, not a fresh test run.
+Not implemented: automatic version synchronization, native physical monitor detection, capability-based vendor runtime installation, AMD driver fixes beyond existing upstream, persistent readiness manifest, progressive loading, runtime calibration, transactional settings, automatic backups, new F9/F10, new UI, installer rollback. Existing upstream functions are not newly validated. No LarpCity binary merge.
+
+Validation: see docs/v6.0-tests.log and docs/v6.0-version-audit.json. One test module blocked by missing Tauri API. Windows compiler, PowerShell, installer, and gameplay unavailable here. Original Opus failure unresolved until actual compiler logs. AMD experimental; no FPS guarantee. Browser screen dimensions are not native monitor enumeration. No compiled executable included.
