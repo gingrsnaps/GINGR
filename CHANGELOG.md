@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.0
+
+- Isolated graphics probe, explicit stop origin, process timing and shader queue telemetry.
+- Conservative preparation worker limits, error reporting and log follow improvements.
+
 ## 3.2.1
 
 - Allow successful native shader preparation with deferred pipeline warnings to proceed to gameplay; preserve hard failure checks.

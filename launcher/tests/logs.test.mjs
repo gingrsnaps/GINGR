@@ -93,16 +93,18 @@ test('filtered rows append once per frame, preserve matching text, and expire wi
   assert.deepEqual(first.children[2].children.filter(c => c.tag === 'mark').map(c => c.textContent), ['[foo.*]', '[FOO.*]'])
   output.scrollTop = 150
   listeners.scroll()
-  assert.equal(state.autoScroll, false)
+  assert.equal(state.autoScroll, true)
   assert.equal(jump.hidden, false)
+  state.autoScroll = false
   appendLogs([game], '13:02')
   queue.shift()()
   assert.equal(rows.firstElementChild, first)
   assert.equal(output.scrollTop, 150)
   output.scrollTop = 600
   listeners.scroll()
-  assert.equal(state.autoScroll, true)
+  assert.equal(state.autoScroll, false)
   assert.equal(jump.hidden, true)
+  state.autoScroll = true
   let copied
   navigator.clipboard = { writeText: text => { copied = text } }
   await runLogAction('copy-logs')

@@ -2085,6 +2085,9 @@ html[dir="rtl"] .link-btn[data-jump-settings="graphics"] > svg {
 
 .console-output {
   flex: 1;
+  min-height: 0;
+  overflow-anchor: none;
+  scroll-behavior: auto;
   margin: 0;
   padding: 12px 0;
   overflow-y: auto;

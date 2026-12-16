@@ -1,10 +1,9 @@
-# v3.2.1 source candidate validation
+# GINGR v4.0.0 source candidate
 
-Baseline: GINGR v3.1.0 complete source archive. Changes: initial menu visibility, retained selected preset with modified state, responsive preset row, phase-specific cancellation, raw receipt timestamps, phase exit logging, version metadata and documentation. Dependency versions in Cargo.lock were preserved; only the launcher package version was changed.
+Base: complete v3.2.1 launch-fix archive. No external upstream source merge.
 
-Offline JavaScript regression suite: 161 passing, one blocked module (logs.test.mjs, missing @tauri-apps/api). Native Rust compilation, Windows PowerShell, installer and WebView visual testing are unavailable in this environment. No compiled EXE is included. No measured FPS or build-speed improvement is claimed.
+Implemented: offline device probe; phase labels in raw logs; stop-request and terminal evidence; 10-second supervisor heartbeat; hardware and argument logging; conservative preparation worker cap; queue telemetry after discovery; engine error-chain output; optional MFG default off; offline preparation excludes explicit Streamline/MFG environment; log category follows active phase; explicit log follow with post-render correction and scroll-container CSS; updated version and documentation.
 
-Pending: transactional cross-file settings, F10 synchronization, persistent shader readiness, redundant probe elimination, automatic FPS calibration, texture warming, adaptive CPU/GPU/RAM scheduling, expanded native F9 metrics, gameplay diagnostic ZIP, installer rollback and verification automation, faster linker, new LarpCity source merger. Existing build diagnostics and compiler settings are retained. New locale entries are English fallbacks.
+Validation: 161 frontend tests passed; logs.test.mjs blocked by unavailable @tauri-apps/api. Native Rust/Windows build and WebView behavior untested. No executable included. No FPS or build-speed measurements. See docs/v4.0-tests.log.
 
-## v3.2.1 changes
-Native launch warning policy and child phase reporting changed. New Rust regression test added; native Rust/Windows execution unavailable in packaging environment. Prior validation results refer to the baseline, not a native test of this patch.
+Required next: Windows build; standalone Full preparation beyond 60 seconds; cancel and retry; verify phase exit and game spawn; test scroll follow and filters; benchmark cold/warm preparation, native FPS and memory. The original exit code 1 remains unexplained; this release does not claim to fix its root cause. Pending features are listed in README.

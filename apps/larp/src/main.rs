@@ -250,6 +250,16 @@ enum Console {
 }
 
 fn main() -> Result<()> {
+    let result = run_main();
+    if let Err(ref error) = result {
+        eprintln!("ERROR: GINGR engine: {error:#}");
+        use std::io::Write;
+        let _ = std::io::stderr().flush();
+    }
+    result
+}
+
+fn run_main() -> Result<()> {
     #[cfg(windows)]
     tune_allocator();
     larp_core::logging::init();
@@ -275,7 +285,7 @@ fn main() -> Result<()> {
     larp_tracy::wait_for_profiler();
     let cli = Cli::parse();
     match cli.command {
-        Command::ProbeGraphics => larp_gpu::require_gameplay_device().map_err(anyhow::Error::msg),
+        Command::ProbeGraphics => larp_gpu::shader_cache::prepare_host_for_cache().map_err(anyhow::Error::msg),
         #[cfg(feature = "replay")]
         Command::ReplayTables { capture, out, iterations, workers } => {
             larp_gpu::tablefill::replay::run(&capture, &out, iterations, workers)

@@ -21,6 +21,7 @@ pub(super) fn append_action_args(
         Kind::Shaders => {
             crate::platform::prepare(child, config, translate);
             child.args(prepare_args(&config.launch.prepare_mode));
+
         }
         Kind::Profile => {
             child.arg("nvprofile");
@@ -68,6 +69,12 @@ pub(super) fn planned(
     let create = |write| -> Result<Command> {
         let mut child = build(ctx, config, root, kind, warp.as_deref(), write)?;
         append_action_args(&mut child, config, kind, translate);
+        #[cfg(windows)]
+        if kind == Kind::Shaders && !translate {
+            let hardware = crate::hardware::detect();
+            let jobs = preparation_jobs(hardware.logical_cores, hardware.ram_bytes, hardware.vendor_id);
+            child.arg("--jobs").arg(jobs.to_string());
+        }
         Ok(child)
     };
     if crate::platform::WRAPPED {
@@ -78,4 +85,19 @@ pub(super) fn planned(
         }
     }
     create(true)
+}
+
+#[cfg(windows)]
+fn preparation_jobs(logical: usize, ram: Option<u64>, vendor: Option<u32>) -> usize {
+    let cap = match ram.map(|bytes| bytes / (1 << 30)) {
+        Some(0..=15) => 4, Some(16..=23) => 6, Some(24..=47) => 8, Some(48..) => 12, None => 4,
+    };
+    (logical / 2).max(1).min(cap).min(if vendor == Some(0x1002) { 8 } else { 24 })
+}
+#[cfg(all(test, windows))]
+#[test]
+fn conservative_preparation_worker_budget() {
+    assert_eq!(preparation_jobs(20, Some(32 << 30), Some(0x10de)), 8);
+    assert_eq!(preparation_jobs(8, None, None), 4);
+    assert_eq!(preparation_jobs(1, None, None), 1);
 }

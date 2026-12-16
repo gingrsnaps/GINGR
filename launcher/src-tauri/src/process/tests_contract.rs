@@ -146,6 +146,7 @@ fn configured_play_and_balanced_have_distinct_environment_contracts() {
         subrender_workers: 5,
         lazy_pipelines: true,
         prepare_mode: "balanced".into(),
+        use_mfg_unlocker: true,
         perf_overlay: true,
         hide_pipeline_banner: true,
         game_language: "pt-BR".into(),
@@ -212,7 +213,7 @@ fn configured_play_and_balanced_have_distinct_environment_contracts() {
             "--prepare-mode",
             "balanced",
         ],
-        expected.clone(),
+        { let mut offline = expected.clone(); offline.remove("LARP_MFG_UNLOCKER"); offline.remove("LARP_STREAMLINE_DIR"); offline },
     );
     assert!(!root.join(MFG_UI_INI).exists());
 

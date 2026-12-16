@@ -464,6 +464,7 @@ pub fn prepare_shaders(paths: Vec<PathBuf>, mode: PrepareMode, jobs: Option<usiz
     // an excessive --jobs value by the number of containers in advance.
     let amd = emit::host_is_amd();
     let threads = worker_threads(jobs, logical, pipelines, amd, |n| n).min(logical.max(24));
+    eprintln!("GINGR preparation: mode={mode:?} logical_threads={logical} workers={threads} explicit_jobs={jobs:?}");
     let slots = || larp_gpu::pipeline::compile_budget(threads);
     let queue = Queue::default();
     let stats = Mutex::new(Stats::default());
@@ -483,7 +484,11 @@ pub fn prepare_shaders(paths: Vec<PathBuf>, mode: PrepareMode, jobs: Option<usiz
     let ((total, hashing), discovery) = std::thread::scope(|scope| -> Result<_> {
         let _producer = Close(&queue);
         std::thread::Builder::new().name("larp-prepare-limits".into()).spawn_scoped(scope, || {
-            queue.report_status(PROGRESS_INTERVAL, print_status, || lock(&stats).report(print_status));
+            queue.report_status(PROGRESS_INTERVAL, print_status, || {
+                let detail = { let q = lock(&queue.state); format!("QUEUE waiting={} active={} bytes={} discovery_closed={}", q.waiting.len(), q.active, q.bytes, q.closed) };
+                print_status(detail);
+                lock(&stats).report(print_status);
+            });
         })?;
         super::spawn_workers(scope, threads, || {
             let _worker = Close(&queue);
@@ -539,7 +544,9 @@ pub fn prepare_shaders(paths: Vec<PathBuf>, mode: PrepareMode, jobs: Option<usiz
                 blocked += before.elapsed();
                 Ok(())
             },
-            |files, unique| reporter.report(files, unique, lock(&stats).done),
+            |files, unique| {
+                reporter.report(files, unique, lock(&stats).done);
+            },
         )?;
         let mut s = lock(&stats);
         s.total = Some(counts.0);

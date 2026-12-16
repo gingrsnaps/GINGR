@@ -313,7 +313,12 @@ function paintLogs(reset: boolean): void {
   if (copy) copy.disabled = empty
   const clear = el<HTMLButtonElement>('clear-logs-btn')
   if (clear) clear.disabled = !lines.length
-  if (state.autoScroll) output.scrollTop = output.scrollHeight
+  if (state.autoScroll) {
+    output.scrollTop = output.scrollHeight
+    if (typeof window !== "undefined") requestAnimationFrame(() => {
+      if (state.autoScroll && el("log-console") === output) output.scrollTop = output.scrollHeight
+    })
+  }
   updateJumpButton(output)
 }
 
@@ -323,7 +328,7 @@ function atBottom(output: HTMLElement): boolean {
 
 function updateJumpButton(output: HTMLElement): void {
   const jump = el('jump-latest')
-  if (jump) jump.hidden = state.autoScroll || atBottom(output)
+  if (jump) jump.hidden = atBottom(output)
 }
 
 function setAutoScroll(enabled: boolean): void {
@@ -344,10 +349,7 @@ function mountLogs(): void {
     refreshLogs()
   })
   const output = el('log-console')
-  output?.addEventListener('scroll', () => {
-    const follow = atBottom(output)
-    if (follow !== state.autoScroll) setAutoScroll(follow)
-  })
+  output?.addEventListener('scroll', () => updateJumpButton(output))
 }
 
 const logsPage: Page = {

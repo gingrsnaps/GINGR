@@ -121,7 +121,8 @@ impl Runner {
         let root = runtime_dir(&config.paths.larp_exe)?;
         let launcher = crate::shortcut::launcher_path(&app)?;
         let installation = crate::instance::lock_runner(&app, &root, &launcher)?;
-        let vendor = crate::hardware::detect().vendor_id;
+        let hardware = crate::hardware::detect();
+        let vendor = hardware.vendor_id;
         let nvidia = configure_for_vendor(&mut config, kind, vendor)?;
         self.check_cancelled()?;
         let first = planned(&ctx, &config, &root, kind, false)?;
@@ -152,6 +153,7 @@ impl Runner {
                 kind.label(),
                 config.paths.larp_exe.display()
             ));
+            output.note(format!("Session hardware: {}", serde_json::to_string(&hardware).unwrap_or_default()));
             let result = runner.run(&ctx, first, &config, &root, nvidia, &mut output);
             if kind == Kind::Play
                 && config.launch.auto_minimize
@@ -161,6 +163,7 @@ impl Runner {
                 let _ = window.set_focus();
             }
             let cancelled = runner.active.lock().unwrap().cancelled;
+            output.note(format!("Operation terminal: stop_requested={cancelled}; result={}", match &result { Ok(r) => r.exit.to_string(), Err(e) => format!("{e:#}") }));
             // A signal delivery or wait error is a failure even after Stop.
             output.status.cancelled =
                 cancelled && result.as_ref().err().is_none_or(|e| e.is::<Cancelled>());
@@ -281,6 +284,7 @@ impl Runner {
             // environment and working directory as the planned game process.
             output.message("Verifying DirectX graphics device");
             let mut probe = Command::new(first.get_program());
+            probe.stdin(Stdio::null());
             probe.arg("probe-graphics");
             probe.stdout(Stdio::piped()).stderr(Stdio::piped());
             if let Some(dir) = first.get_current_dir() { probe.current_dir(dir); }
@@ -288,6 +292,7 @@ impl Runner {
                 if let Some(value) = value { probe.env(key, value); } else { probe.env_remove(key); }
             }
             use std::os::windows::process::CommandExt;
+            probe.env_remove("LARP_MFG_UNLOCKER");
             probe.creation_flags(0x0800_0000);
             let report = self.execute_phase(probe, output, false, Kind::Shaders)?;
             self.check_cancelled()?;
@@ -415,14 +420,17 @@ impl Runner {
     ) -> Result<RunReport> {
         self.check_cancelled()?;
         output.status.phase = Some(phase);
+        let phase_clock = Instant::now();
+        let phase_name = if command.get_args().any(|arg| arg == "probe-graphics") { "Graphics Probe" } else { phase.label() };
         let started = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
             .as_secs();
-        output.note(format!("Spawning {}: {}", phase.label(), command.get_program().to_string_lossy()));
+        output.note(format!("Spawning {}: {}", phase_name, command.get_program().to_string_lossy()));
+        output.note(format!("Phase arguments: {:?}", command.get_args().collect::<Vec<_>>()));
         let mut running = crate::platform::RunningChild::spawn(command, &mut output.installation)
             .with_context(|| format!("Could not spawn {} process", phase.label()))?;
-        output.note(format!("Spawned {} pid={}", phase.label(), running.child.id()));
+        output.note(format!("Spawned {} pid={}", phase_name, running.child.id()));
         // The Unix wrapper's PID cannot identify a guest crash record.
         let pid = if !crate::platform::WRAPPED {
             running.child.id()
@@ -460,6 +468,8 @@ impl Runner {
         let mut exit = None;
         let mut disconnected = false;
         let mut exited_at = None;
+        let mut stop_logged = false;
+        let mut heartbeat = Instant::now();
         while exit.is_none() || !disconnected {
             let mut lines = Vec::new();
             match receive.recv_timeout(Duration::from_millis(60)) {
@@ -516,6 +526,14 @@ impl Runner {
             }
             if exit.is_none() {
                 let cancelled = self.active.lock().unwrap().cancelled;
+                if cancelled && !stop_logged {
+                    output.note(format!("Stop requested through launcher IPC; phase={phase_name}; pid={pid}"));
+                    stop_logged = true;
+                }
+                if heartbeat.elapsed() >= Duration::from_secs(10) {
+                    output.note(format!("Phase heartbeat: {phase_name}; pid={pid}; elapsed_ms={}; stop_requested={cancelled}", phase_clock.elapsed().as_millis()));
+                    heartbeat = Instant::now();
+                }
                 exit = match running.poll(cancelled) {
                     Ok(status) => status,
                     Err(error) => {
@@ -542,7 +560,7 @@ impl Runner {
             }
         }
         let exit = exit.unwrap();
-        output.note(format!("Phase {} exited: {} (pid {})", phase.label(), exit, pid));
+        output.note(format!("Phase {phase_name} exited: {exit} (pid {pid}); elapsed_ms={}; stop_requested={stop_logged}; streams_drained={disconnected}", phase_clock.elapsed().as_millis()));
         Ok(RunReport {
             exit,
             pid,

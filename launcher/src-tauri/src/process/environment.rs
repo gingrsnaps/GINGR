@@ -297,7 +297,7 @@ pub(super) fn build(
             ctx.inherited("LARP_XESS_PATH")
                 .unwrap_or(xess_dir.as_os_str()),
         );
-    if let Some(ref dir) = streamline_dir {
+    if kind == Kind::Play && let Some(ref dir) = streamline_dir {
         child.env(
             "LARP_STREAMLINE_DIR",
             ctx.inherited("LARP_STREAMLINE_DIR")
@@ -328,7 +328,7 @@ pub(super) fn build(
         if kind == Kind::Play {
             child.env("LARP_XESS_FG", mult);
         }
-    } else {
+    } else if kind == Kind::Play {
         match resolve_mfg_unlocker(root, &paths.game_dir, launch, streamline_dir.is_some()) {
             Ok(Some(mfg)) => {
                 child.env("LARP_MFG_UNLOCKER", mfg);

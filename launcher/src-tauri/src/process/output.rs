@@ -57,7 +57,7 @@ impl Output {
         let events: Vec<_> = lines
             .iter()
             .map(|line| {
-                crate::diagnostics::LogEvent::new(line, self.status.kind, self.status.failed)
+                crate::diagnostics::LogEvent::new(line, self.status.phase.unwrap_or(self.status.kind), self.status.failed)
             })
             .collect();
         self.history
