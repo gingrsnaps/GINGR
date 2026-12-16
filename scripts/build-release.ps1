@@ -126,6 +126,9 @@ function Assert-BuildId([string]$Name, [byte[]]$Bytes, [string]$Expected) {
 
 # Runs a native command in a folder with extra environment variables, restoring them after.
 function Invoke-Build([string]$Dir, [hashtable]$Env, [scriptblock]$Command) {
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    $stageName = $Command.ToString().Trim()
+    Write-Host "`n[BUILD] $stageName" -ForegroundColor Cyan
     $previous = @{}
     Push-Location -LiteralPath $Dir
     try {
@@ -139,6 +142,10 @@ function Invoke-Build([string]$Dir, [hashtable]$Env, [scriptblock]$Command) {
         & $Command
         if ($LASTEXITCODE -ne 0) { throw "Build step in '$Dir' failed with exit code $LASTEXITCODE." }
     } finally {
+        $timer.Stop()
+        if ($env:GINGR_DIAGNOSTIC_DIR) {
+            [pscustomobject]@{Stage=$stageName; Seconds=[math]::Round($timer.Elapsed.TotalSeconds,2); Time=(Get-Date -Format o)} | Export-Csv -LiteralPath (Join-Path $env:GINGR_DIAGNOSTIC_DIR 'build-timings.csv') -Append -NoTypeInformation
+        }
         Pop-Location
         foreach ($name in $previous.Keys) {
             Set-ProcessEnvironmentVariable $name $previous[$name]

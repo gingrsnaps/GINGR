@@ -1,4 +1,4 @@
-GINGR v1.0.0 SOURCE — NO EXE INCLUDED
+GINGR v1.1.0 SOURCE — NO EXE INCLUDED
 Run BUILD-GINGR.cmd in this folder. Maximum build.
 After success open GINGR.exe or GINGR-Setup.exe here.
 Players should download the compiled installer from GitHub Releases.

@@ -1,3 +1,8 @@
+## 1.1.0
+
+- Interactive build manager, stage timing, compiler activity sampling and local diagnostic archive.
+- Optional Thin LTO release builds; Maximum remains default.
+
 ## 1.0.0
 
 - Add Low-Spec and High Quality hardware-aware profiles.

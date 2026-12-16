@@ -1,4 +1,4 @@
-# GINGR v1.0.0 — By GingrSnaps
+# GINGR v1.1.0 — By GingrSnaps
 
 A Windows compatibility launcher based on VODKA / LARP. You need your own compatible game files and supported hardware.
 
@@ -35,3 +35,15 @@ Start with Low-Spec and select 1280×720 manually if necessary. This mode reduce
 ## Compatibility and legal
 
 Windows x64 with the upstream CPU and DirectX requirements is necessary. NVIDIA, AMD and Intel are not guaranteed compatible merely because a profile is offered. AMD and other experimental configurations may have limitations. No proprietary game files are included. GINGR is independent of Rockstar Entertainment, Rockstar Games and Take-Two Interactive. See LICENSE and UPSTREAM-README.md for upstream attribution. Developer instructions: BUILDING.md.
+
+## 6. Build manager and long compilation times
+
+Double-click BUILD-GINGR.cmd. Press Enter for Maximum release and open the installer after success, or choose option 2 for Optimized release (Thin LTO, eight code generation units). Option 3 builds Maximum without opening the installer; option 4 is a fast test build; option 5 repackages a clean, previously compiled Maximum build. Maximum uses Fat LTO and one code generation unit. Optimized may compile faster, but gameplay differences have not been benchmarked. The last Cargo task (for example 105/106) can take much longer than earlier tasks; task count is not elapsed-time percentage. Do not cancel solely because output is quiet. Check Task Manager for rustc/link activity. Keep the same extracted folder and target directory to reuse eligible outputs. Do not clear gameplay caches to speed compilation.
+
+## 7. Build diagnostics
+
+Each build creates a timestamped session in build-logs and a root GINGR-Build-Diagnostics.zip after completion or a caught failure. It contains a transcript, hardware and toolchain details, stage timings, process CPU seconds and working sets, available RAM samples and Cargo timing reports when present. Timing reports may be from a previous build if the current build failed early. Review the archive before sharing: logs may contain local paths and other personal information. Nothing is uploaded automatically. If the console is forcibly closed, the session logs may remain even if the ZIP was not generated. The process sampler runs in the background; use Task Manager for live activity.
+
+## 8. Updating and sharing
+
+Close GINGR and the game before rebuilding. Keep a copy of your last working installer and saves. The root publication script stages and verifies files before replacement and attempts rollback on publication failure. This is not a guarantee of installer rollback. Share GINGR-Setup.exe or the entire portable ZIP, never the standalone launcher. A compiled installer does not require development tools. The source candidate does not include compiled executables.
