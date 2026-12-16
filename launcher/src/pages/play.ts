@@ -90,19 +90,19 @@ function updateShaderDrawer(): void {
       msgEl.textContent = state.shaderStats.compatibility ? t('Translating shaders in compatibility mode')
         : done >= total ? t('Finishing…') : t('Translating shaders')
     } else if (!state.process.message || /^preparing shaders$/i.test(state.process.message.trim()) || /^starting/i.test(state.process.message.trim())) {
-      msgEl.textContent = state.firstRunPending ? t('Scanning game shader archives…') : t('Scanning game shader archives (~1–2 min on first pass)…')
+      msgEl.textContent = t('Scanning game shader archives…')
     } else {
       msgEl.textContent = backendText(state.process.message)
     }
   }
 
-  if (pctEl) pctEl.textContent = pct != null ? `${pct}%` : '…'
+  if (pctEl) pctEl.textContent = pct != null ? `${pct}%` : t('Preparing…')
   const eta = el('shader-eta')
   if (eta) {
     const elapsed = state.telemetry.startedAt ? Date.now() - state.telemetry.startedAt : 0
     eta.textContent = hasDeterminate && done > 0 && done < total && elapsed > 0
       ? t('About {0} left', formatDuration(Math.ceil(elapsed * (total - done) / done / 1000) * 1000))
-      : hasDeterminate && done >= total ? t('Finishing…') : t('Estimating…')
+      : hasDeterminate && done >= total ? t('Finishing…') : t('Waiting for work totals…')
   }
   if (track && fill) {
     if (pct == null) track.removeAttribute('aria-valuenow')

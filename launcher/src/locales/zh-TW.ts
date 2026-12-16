@@ -1,6 +1,12 @@
 // Traditional Chinese launcher translations.
 // Adapted from the Simplified Chinese catalog with OpenCC and Taiwan-specific wording.
 export default {
+  "Low-Spec": "Low-Spec",
+  "High Quality": "High Quality",
+  "Waiting for work totals…": "Waiting for work totals…",
+  "Verifying DirectX graphics device": "Verifying DirectX graphics device",
+  "Starting shader preparation": "Starting shader preparation",
+
   "Maximum FPS": "Maximum FPS",
   "Maximum Quality": "Maximum Quality",
   "Maximum Stability": "Maximum Stability",

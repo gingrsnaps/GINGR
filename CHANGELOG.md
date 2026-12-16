@@ -1,3 +1,9 @@
+## 1.0.0
+
+- Add Low-Spec and High Quality hardware-aware profiles.
+- Improve preparation phase reporting and release documentation.
+- Preserve the verified VODKA graphics initialization path.
+
 ## 0.7.0
 
 - Four hardware-aware graphics modes; conservative automatic settings.

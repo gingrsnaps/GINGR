@@ -12,8 +12,10 @@ type GraphicsPreset = {
 }
 
 const profiles = [
+  { id: 'low-spec', label: 'Low-Spec' },
   { id: 'performance', label: 'Maximum FPS' },
   { id: 'balanced', label: 'Balanced' },
+  { id: 'high-quality', label: 'High Quality' },
   { id: 'quality', label: 'Maximum Quality' },
   { id: 'stability', label: 'Maximum Stability' },
 ]
@@ -44,11 +46,13 @@ function graphicsPresets() {
   const dlss = isNvidiaGpu() && /\bRTX\b/i.test(hw?.gpu ?? '')
   const constrained = vram < 7 || cores < 8 || (ram > 0 && ram < 16)
   return profiles.map(profile => {
+    const low = profile.id === 'low-spec'
+    const high = profile.id === 'high-quality'
     const fast = profile.id === 'performance'
     const stable = profile.id === 'stability'
     const quality = profile.id === 'quality'
-    const mode = stable || (constrained && fast) ? 'performance' : fast || constrained ? 'balanced' : 'quality'
-    const density = stable ? '50%' : constrained ? '65%' : quality && cores >= 12 ? '100%' : '75%'
+    const mode = low || stable || (constrained && fast) ? 'performance' : fast || constrained ? 'balanced' : 'quality'
+    const density = low ? '40%' : stable ? '50%' : constrained ? '65%' : (quality || high) && cores >= 12 ? '100%' : '75%'
     const launch: Partial<LaunchOptions> = {
       console: quality && vram >= 16 && cores >= 12 && ram >= 32 ? 'series-x' : 'series-s',
       prepareMode: 'full', lazyPipelines: false, useMfgUnlocker: false, subrenderWorkers: 0,
@@ -56,10 +60,10 @@ function graphicsPresets() {
     }
     const settings: Values = {
       upscaler: dlss ? 'dlss' : 'fsr', upscaler_mode: mode, frame_generation: 'off',
-      texture_detail: vram < 6 ? '2 levels down' : constrained || fast || stable ? '1 level down' : 'full',
-      draw_scale: stable || fast || constrained ? '80%' : '100%', crowd_density: density, traffic_density: density,
-      motion_blur: 'off', depth_of_field: 'off', frame_warp: 'off', neural_rendering: 'off', ray_reconstruction: 'off',
-      frame_rate: fast && !constrained ? '40' : '30',
+      texture_detail: low || vram < 6 ? '2 levels down' : constrained || fast || stable ? '1 level down' : 'full',
+      draw_scale: low ? '70%' : stable || fast || constrained ? '80%' : '100%', crowd_density: density, traffic_density: density,
+      motion_blur: 'off', depth_of_field: high ? 'default' : 'off', frame_warp: 'off', neural_rendering: 'off', ray_reconstruction: 'off',
+      frame_rate: low && constrained ? '20' : fast && !constrained ? '40' : '30',
     }
     if (dlss) settings.reflex = 'on'
     for (const [key] of presetOverrides()) delete settings[key]

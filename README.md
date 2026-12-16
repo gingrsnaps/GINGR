@@ -1,4 +1,4 @@
-# GINGR v0.7.0 — By GingrSnaps
+# GINGR v1.0.0 — By GingrSnaps
 
 A Windows compatibility launcher based on VODKA / LARP. You need your own compatible game files and supported hardware.
 
@@ -11,8 +11,8 @@ A Windows compatibility launcher based on VODKA / LARP. You need your own compat
 ## 2. Set up and play
 
 1. Open GINGR and select your own `game_scarlett_master.exe`.
-2. Open System and install or repair required runtime components.
-3. On Play, choose Maximum FPS, Balanced, Maximum Quality or Maximum Stability. The settings use detected GPU memory, CPU logical cores and available hardware information. They are conservative starting points, not measured FPS predictions. Your output resolution is preserved. Advanced settings remain available.
+2. Open System and verify the required DirectX SDK. Install optional upscaler runtimes only if you intend to use their features.
+3. On Play, choose Low-Spec, Maximum FPS, Balanced, High Quality, Maximum Quality or Maximum Stability. The settings use detected GPU memory, CPU logical cores and available hardware information. They are conservative starting points, not measured FPS predictions. Your output resolution is preserved. Advanced settings remain available.
 4. Click Prepare & Play. The Windows runtime checks its DirectX SDK and attempts device initialization before shader preparation. Preparation can take time, particularly on the first launch.
 5. F9 cycles performance metrics; F10 opens in-game settings.
 
@@ -27,6 +27,10 @@ Close the game and stop preparation. In Settings > Folders choose Reset graphics
 ## 5. Report a problem
 
 Open Logs > Copy diagnostics or Open Logs Folder. For build errors use the newest file in `build-logs`. Review logs for private information and attach them to [GitHub Issues](https://github.com/gingrsnaps/GINGR/issues). Include your CPU, GPU, RAM, Windows version, driver and steps to reproduce.
+
+## Low-end computers
+
+Start with Low-Spec and select 1280×720 manually if necessary. This mode reduces texture detail, crowd density and draw distance. It does not bypass CPU or DirectX requirements. Frame generation is off by default. A 20 or 30 FPS cap is a target, not a guarantee.
 
 ## Compatibility and legal
 

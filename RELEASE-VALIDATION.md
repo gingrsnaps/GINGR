@@ -1,5 +1,7 @@
-# v0.7.0 validation
+# GINGR 1.0.0 source candidate
 
-Source release candidate only. Windows Rust/MSVC compilation, installer execution and GPU testing are unavailable in this environment. The actual cause of the reported SDK rejection remains unconfirmed. The new hash gate and native probe are intended to diagnose it, not a verified fix. Four hardware-aware heuristic profiles replace named GPU presets; no measured FPS improvement is claimed. CPU model and installed RAM are added on Windows; Linux reports these as unknown. Physical topology, dynamic VRAM, calibration, persistent shader readiness, selective cache restore, transactional settings, advanced telemetry, diagnostic ZIP and full UI redesign remain deferred. Existing cache reset and root Maximum build retained. See docs/v0.7.0-tests.log for local tests.
+Implemented: six hardware-aware profiles, preparation status text, synchronized release version, updated player instructions. Existing VODKA engine, DirectX verification, mandatory preparation, cache backup/reset, Maximum build and Windows CI retained. New locale strings use English fallback.
 
-Local frontend tests: 160 passed; logs test file blocked by missing Tauri API dependency. New localization strings use English fallback.
+Not implemented: LarpCity source merge (uploaded archive is compiled; source download failed DNS), persistent readiness, probe caching, new engine scheduling/residency algorithms, adaptive calibration, new frame generation, selective cache restore, diagnostic ZIP, installer rollback, or new overlay telemetry. No Windows compiler or GPU test available. No compiled EXE or measured FPS gains. No private Larp archive contents included.
+
+See docs/v1.0.0-tests.log for actual test results. Windows build and gameplay must pass before publishing.

@@ -1,5 +1,11 @@
 // Simplified Chinese launcher translations — originally contributed by @megumiss (PR #137).
 export default {
+  "Low-Spec": "Low-Spec",
+  "High Quality": "High Quality",
+  "Waiting for work totals…": "Waiting for work totals…",
+  "Verifying DirectX graphics device": "Verifying DirectX graphics device",
+  "Starting shader preparation": "Starting shader preparation",
+
   "Maximum FPS": "Maximum FPS",
   "Maximum Quality": "Maximum Quality",
   "Maximum Stability": "Maximum Stability",

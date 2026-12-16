@@ -275,6 +275,7 @@ impl Runner {
             output.note("DirectX Agility SDK 1.620.2 core hash verified.");
             // Run the same executable's graphics initialization, with the same
             // environment and working directory as the planned game process.
+            output.message("Verifying DirectX graphics device");
             let mut probe = Command::new(first.get_program());
             probe.arg("probe-graphics");
             probe.stdout(Stdio::piped()).stderr(Stdio::piped());
@@ -292,6 +293,7 @@ impl Runner {
                 anyhow::bail!("Graphics device verification failed: {cause}");
             }
             output.note("Native graphics device verification passed.");
+            output.message("Starting shader preparation");
         }
         if apply_truekeys_compat(
             &mut first,
@@ -489,6 +491,8 @@ impl Runner {
                         output.status.total = Some(total);
                         update = Some(line.text.clone());
                     } else if lower.starts_with("containers ") || lower.starts_with("programs ") {
+                        output.status.done = None;
+                        output.status.total = None;
                         update = Some(line.text.clone());
                     }
                 }
