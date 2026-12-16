@@ -1,5 +1,8 @@
 // Simplified Chinese launcher translations — originally contributed by @megumiss (PR #137).
 export default {
+  "Play (upstream compatibility)": "Play (upstream compatibility)",
+  "Game window detected": "Game window detected",
+  "Starting game engine": "Starting game engine",
   "Optimal (Auto)": "Optimal (Auto)",
   "Rough estimate: {0} left": "Rough estimate: {0} left",
   "Missing files": "Missing files",

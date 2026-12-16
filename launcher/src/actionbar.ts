@@ -28,8 +28,8 @@ function actionbar(): string {
       </button>
       <button type="button" class="btn primary" id="launch-more" popovertarget="launch-menu" aria-label="${tx('More launch options')}" title="${tx('More launch options')}">${icons.chevron}</button>
       <div class="action-menu" popover id="launch-menu" role="group" aria-label="${tx('More launch options')}">
-        <button type="button" data-process="play" ${state.config?.linux ? "" : "hidden"}>${icons.play}<span id="launch-now">${tx('Play (checks preparation)')}</span></button>
-        <button type="button" data-action="prepare-play" id="prepare-play" ${state.config?.linux ? "" : "hidden"}>${icons.shaders}${tx('Prepare & play')}</button>
+        <button type="button" data-process="play" >${icons.play}<span id="launch-now">${tx('Play (upstream compatibility)')}</span></button>
+        <button type="button" data-action="prepare-play" id="prepare-play" >${icons.shaders}${tx('Prepare & play')}</button>
         <button type="button" data-process="shaders">${icons.shaders}${tx('Prepare shaders only')}</button>
         <button type="button" data-jump-settings="game">${icons.settings}${tx('Launch options')}</button>
         <button type="button" data-tab="Mods">${icons.mods}${tx('Mods')}</button>
@@ -84,7 +84,7 @@ function updateActionbar(): void {
   const blocked = state.stopping || state.starting || state.runtimeBusy || state.updateInstalling || !!state.setupBusy
   const label = active
     ? state.stopping ? (playing ? t('Stopping…') : t('Canceling…')) : playing ? t('Stop game') : t('Cancel')
-    : state.starting ? t('Starting…') : state.config.linux ? t('Play') : t('Prepare & play')
+    : state.starting ? t('Starting…') : state.config.linux || shadersReady() ? t('Play') : t('Prepare & play')
   main.innerHTML = `${active ? icons.stop : icons.play}<span>${esc(label)}</span>`
   main.classList.toggle('is-running', active)
   main.disabled = state.stopping || state.starting || (!active && (blocked || !firstRunReady()))
@@ -97,14 +97,12 @@ function updateActionbar(): void {
   if (active) el('launch-menu')?.hidePopover()
   const now = el('launch-now')
   if (now) {
-    now.textContent = t('Play (checks preparation)')
+    now.textContent = t('Play (upstream compatibility)')
     const button = now.closest('button')
-    if (button) button.hidden = !state.config.linux
+    if (button) button.hidden = false
   }
-  // Windows Play already performs mandatory preparation; do not offer it twice.
   const prepare = el<HTMLButtonElement>('prepare-play')!
-  prepare.hidden = !state.config.linux
-  if (state.config.linux) prepare.hidden = false
+  prepare.hidden = false
   el<HTMLButtonElement>('prepare-play')!.disabled = blocked || active || !firstRunReady() || !pathsReady('shaders', state.pathStates)
   el('shader-progress')!.hidden = !preparing
   el('play-after-label')!.hidden = !preparing || state.process?.kind === 'play'

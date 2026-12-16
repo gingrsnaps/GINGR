@@ -1,13 +1,12 @@
-# GINGR 6.0.0 source candidate
+# v6.2 release candidate validation
 
-Implemented: corrected changelog metadata; independent read-only version audit; version validation inside diagnostic session; separated SDK and C11 probes; actual native dependency compilation before full engine; conservative cross-vendor Optimal settings with supported 720p/1080p/1440p/3440x1440 outputs; explicit Reflex off for non-RTX. Existing guarded first-run automation, save management, shader preparation and upstream engine preserved.
+- Source comparison: restored upstream environment.rs byte-for-byte; removed extra mandatory probe and preparation from Play; explicit UI preparation handoff retained.
+- Version audit: six fields agree.
+- Frontend tests: see docs/v6.2-tests.log; one module blocked by unavailable Tauri dependency.
+- Windows Rust compilation, installer, visible window detection and gameplay NOT tested here.
+- No persistent shader manifest, automatic Safe Mode, transactional save rollback, adaptive calibration, launcher-only build, or new GPU fixes implemented.
+- Direct compatibility Play intentionally permits launching without explicit preparation; upstream engine owns startup. Default UI still prepares for unverified session. No guarantee of 30 FPS.
+- New UI strings use English fallback in non-English catalogs.
 
-Not implemented: automatic version synchronization, native physical monitor detection, capability-based vendor runtime installation, AMD driver fixes beyond existing upstream, persistent readiness manifest, progressive loading, runtime calibration, transactional settings, automatic backups, new F9/F10, new UI, installer rollback. Existing upstream functions are not newly validated. No LarpCity binary merge.
-
-Validation: see docs/v6.0-tests.log and docs/v6.0-version-audit.json. One test module blocked by missing Tauri API. Windows compiler, PowerShell, installer, and gameplay unavailable here. Original Opus failure unresolved until actual compiler logs. AMD experimental; no FPS guarantee. Browser screen dimensions are not native monitor enumeration. No compiled executable included.
-
-## 6.0.1
-Static release audit and bundled native source hash verification performed. Windows PowerShell, MSVC, Cargo compilation, installer and gameplay not executed in the packaging environment. No new graphics changes. Automatic targeted retry and separate per-library logs are not implemented.
-
-## 6.1.0
-Default compiler profile changed to no cross-crate LTO, opt-level 3, 16 units; Fast 32 units; Maximum unchanged. Fixed stable build-ID selection (previously overwritten on reuse). Final-unit process and duration telemetry, less frequent background sampling. No engine runtime changes, no persistent shader readiness or adaptive calibration, no LLD/sccache integration. No Windows compilation or performance benchmark performed.
+## Windows acceptance
+Build option 2, install, verify version. Try default Prepare & Play; if it fails, use launch menu Play (upstream compatibility). Compare launcher.log phase arguments, working directory, PID, exit status and window detection. Test F9/F10, saves, cold/warm cache and AMD/NVIDIA separately. Do not delete caches or saves. Report exact logs if either route fails.

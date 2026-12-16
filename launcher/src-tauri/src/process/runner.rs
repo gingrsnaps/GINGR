@@ -264,46 +264,8 @@ impl Runner {
         output: &mut Output,
     ) -> Result<RunReport> {
         let kind = output.status.kind;
-        #[cfg(windows)]
-        if matches!(kind, Kind::Play | Kind::Shaders) {
-            let sdk = config.paths.larp_exe.parent().context("Runtime executable has no parent")?.join("D3D12").join("D3D12Core.dll");
-            use sha2::{Digest, Sha256};
-            let verified = (|| -> Result<()> {
-                let mut file = File::open(&sdk).with_context(|| format!("Missing DirectX Agility SDK: {}", sdk.display()))?;
-                let mut digest = Sha256::new();
-                std::io::copy(&mut file, &mut digest)?;
-                ensure!(format!("{:x}", digest.finalize()).eq_ignore_ascii_case("70A6D47D335B4A15180544C01A35B84474522A369DC582D85FE057313A3AEAA0"), "DirectX Agility SDK hash mismatch: {}", sdk.display());
-                Ok(())
-            })();
-            if let Err(error) = verified {
-                output.status.startup_error = Some(StartupError::Agility);
-                anyhow::bail!("{error:#}. Repair Agility SDK in System before playing.");
-            }
-            output.note("DirectX Agility SDK 1.620.2 core hash verified.");
-            // Run the same executable's graphics initialization, with the same
-            // environment and working directory as the planned game process.
-            output.message("Verifying DirectX graphics device");
-            let mut probe = Command::new(first.get_program());
-            probe.stdin(Stdio::null());
-            probe.arg("probe-graphics");
-            probe.stdout(Stdio::piped()).stderr(Stdio::piped());
-            if let Some(dir) = first.get_current_dir() { probe.current_dir(dir); }
-            for (key, value) in first.get_envs() {
-                if let Some(value) = value { probe.env(key, value); } else { probe.env_remove(key); }
-            }
-            use std::os::windows::process::CommandExt;
-            probe.env_remove("LARP_MFG_UNLOCKER");
-            probe.creation_flags(0x0800_0000);
-            let report = self.execute_phase(probe, output, false, Kind::Shaders)?;
-            self.check_cancelled()?;
-            if !report.exit.success() {
-                let (cause, startup, _) = diagnose_exit(Kind::Shaders, &report, root, &config.paths.data_dir, if nvidia { Some(0x10de) } else { None });
-                output.status.startup_error = startup;
-                anyhow::bail!("Graphics device verification failed: {cause}");
-            }
-            output.note("Native graphics device verification passed.");
-            output.message("Starting shader preparation");
-        }
+        // Use the upstream launch sequence. Runtime repair remains available in System.
+        output.note("Upstream-compatible launch: no extra probe or implicit preparation child.");
         if apply_truekeys_compat(
             &mut first,
             kind,
@@ -335,28 +297,6 @@ impl Runner {
             }
             Kind::Profile => {}
         };
-        // Enforce preparation in the backend for every Play request, including IPC.
-        // The upstream preparer reuses valid cache entries.
-        if kind == Kind::Play && !crate::platform::WRAPPED {
-            output.note(format!("Mandatory preparation started; mode={}", config.launch.prepare_mode));
-            output.message("Preparing shaders");
-            let prep = planned(ctx, config, root, Kind::Shaders, false)?;
-            let prepared = self.execute_phase(prep, output, false, Kind::Shaders)?;
-            self.check_cancelled()?;
-            let (failed, message) = prepared.diagnostics.preparation.launch_outcome(&config.launch.prepare_mode);
-            if !prepared.exit.success() {
-                let (cause, startup, _) = diagnose_exit(Kind::Shaders, &prepared, root, &config.paths.data_dir, if nvidia { Some(0x10de) } else { None });
-                output.status.startup_error = startup;
-                anyhow::bail!("Shader preparation could not start or complete: {cause}");
-            }
-            ensure!(!failed && !prepared.compatibility_mode,
-                "Mandatory shader preparation failed: {message}");
-            output.note(message);
-            output.status.done = None;
-            output.status.total = None;
-            output.note("Mandatory preparation accepted; launching game process.");
-            output.message(format!("Starting {}", kind.label()));
-        }
         let report = self.execute(
             first,
             output,
@@ -427,6 +367,7 @@ impl Runner {
             .unwrap_or_default()
             .as_secs();
         output.note(format!("Spawning {}: {}", phase_name, command.get_program().to_string_lossy()));
+        output.note(format!("Phase working directory: {:?}", command.get_current_dir()));
         output.note(format!("Phase arguments: {:?}", command.get_args().collect::<Vec<_>>()));
         let mut running = crate::platform::RunningChild::spawn(command, &mut output.installation)
             .with_context(|| format!("Could not spawn {} process", phase.label()))?;
@@ -441,18 +382,7 @@ impl Runner {
         let stderr = running.child.stderr.take().unwrap();
 
         if phase == Kind::Play {
-            output.game_started = true;
-            output.message(if !crate::platform::WRAPPED {
-                "Game running"
-            } else {
-                "Starting the Linux runner"
-            });
-            if !crate::platform::WRAPPED
-                && minimize_window
-                && let Some(window) = output.app.get_webview_window("main")
-            {
-                let _ = window.minimize();
-            }
+            output.message(if !crate::platform::WRAPPED { "Starting game engine" } else { "Starting the Linux runner" });
         } else if phase == Kind::Profile {
             output.message("Applying NVIDIA shader profile");
         } else if !output.status.message.starts_with("Translating") && !output.status.message.starts_with("Verifying DirectX") {
@@ -470,6 +400,8 @@ impl Runner {
         let mut exited_at = None;
         let mut stop_logged = false;
         let mut heartbeat = Instant::now();
+        #[cfg(windows)]
+        let mut window_check = Instant::now();
         while exit.is_none() || !disconnected {
             let mut lines = Vec::new();
             match receive.recv_timeout(Duration::from_millis(60)) {
@@ -496,6 +428,7 @@ impl Runner {
                     && (lower.contains("larp_gpu::") || lower.contains("larp_loader::"))
                 {
                     guest_started = true;
+                    output.game_started = true;
                     output.message("Game running");
                     if minimize_window && let Some(window) = output.app.get_webview_window("main") {
                         let _ = window.minimize();
@@ -525,6 +458,16 @@ impl Runner {
                 output.message(message);
             }
             if exit.is_none() {
+                #[cfg(windows)]
+                if phase == Kind::Play && !output.game_started && window_check.elapsed() >= Duration::from_millis(500) {
+                    window_check = Instant::now();
+                    if visible_game_window(pid) {
+                        output.game_started = true;
+                        output.note("Visible engine-owned window detected (rendering not yet verified).");
+                        output.message("Game window detected");
+                        if minimize_window && let Some(window) = output.app.get_webview_window("main") { let _ = window.minimize(); }
+                    }
+                }
                 let cancelled = self.active.lock().unwrap().cancelled;
                 if cancelled && !stop_logged {
                     output.note(format!("Stop requested through launcher IPC; phase={phase_name}; pid={pid}"));
@@ -608,4 +551,25 @@ fn terminal_event_precedes_release_even_after_stop() {
         assert_eq!(events[0]["cancelled"], cancelled);
         assert_eq!(events[0]["message"], "finished");
     }
+}
+
+#[cfg(windows)]
+fn visible_game_window(pid: u32) -> bool {
+    use windows::Win32::Foundation::{HWND, LPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, GetWindowThreadProcessId, IsWindowVisible, GetAncestor, GA_ROOTOWNER};
+    extern "system" fn visit(hwnd: HWND, data: LPARAM) -> windows::core::BOOL {
+        unsafe {
+            let state = &mut *(data.0 as *mut (u32, bool));
+            let mut owner = 0;
+            GetWindowThreadProcessId(hwnd, Some(&mut owner));
+            if owner == state.0 && IsWindowVisible(hwnd).as_bool() && GetAncestor(hwnd, GA_ROOTOWNER) == hwnd {
+                state.1 = true;
+                return false.into();
+            }
+        }
+        true.into()
+    }
+    let mut state = (pid, false);
+    let _ = unsafe { EnumWindows(Some(visit), LPARAM(&raw mut state as isize)) };
+    state.1
 }

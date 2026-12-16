@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.2.0
+
+- Restore upstream Play sequence and environment; explicit Prepare & Play remains the normal cold-session action.
+- Remove duplicate backend preparation and mandatory standalone graphics probe.
+- Expose direct compatibility Play; wait for a visible engine-owned window before minimizing on Windows.
+- Log working directory and phase transitions.
+
 ## 6.1.0
 
 - Default release uses opt-level 3 without cross-crate LTO; maximum retains fat LTO.

@@ -1,6 +1,9 @@
 // Traduction française du lanceur VODKA.
 // La clé est le texte anglais source ; utilisez les mêmes arguments numérotés ({0}, {1}…) dans la traduction.
 export default {
+  "Play (upstream compatibility)": "Play (upstream compatibility)",
+  "Game window detected": "Game window detected",
+  "Starting game engine": "Starting game engine",
   "Optimal (Auto)": "Optimal (Auto)",
   "Rough estimate: {0} left": "Rough estimate: {0} left",
   "Missing files": "Missing files",

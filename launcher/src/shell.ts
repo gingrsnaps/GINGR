@@ -2,7 +2,7 @@ import { requiredSetupFailure, syncRunnerControls } from './runner-settings'
 import { actionbar, requestPlayAfterFocus, updateActionbar, updateTopbarLiveChip } from './actionbar'
 import { applyGraphicsPreset, lastGraphicsPreset, graphicsPresets, matchesPreset } from './graphics-presets'
 import { confirmAction } from './confirm'
-import { invalidatePreparation, setPlayWhenDone } from './preparation'
+import { invalidatePreparation, setPlayWhenDone, shadersReady } from './preparation'
 import { checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, showPreviousVersions, showUpdate, updateLocksClose, updateMenu } from './updates'
 import { icons, pathsReady } from './controls'
 import { flashCopied, renderNotice, setNotice, updateSyncPill } from './feedback'
@@ -481,11 +481,12 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
       break
     case 'prepare-play':
       if (!state.ready || isBusyProcess()) return
-      await launchProcess(state.config.linux ? 'shaders' : 'play', !!state.config.linux)
+      await launchProcess('shaders', true)
       break
     case 'hero-play':
     case 'topbar-launch':
       if (state.process?.active) await stopProcess()
+      else if (!state.config.linux && !shadersReady()) await launchProcess('shaders', true)
       else await launchProcess('play')
       break
     case 'stop-process':

@@ -1,6 +1,9 @@
 // Full Japanese (ja) launcher translations for VODKA.
 // English source text is the fallback and the lookup key. Keep numbered placeholders ({0}, {1}, ...) intact.
 export default {
+  "Play (upstream compatibility)": "Play (upstream compatibility)",
+  "Game window detected": "Game window detected",
+  "Starting game engine": "Starting game engine",
   "Optimal (Auto)": "Optimal (Auto)",
   "Rough estimate: {0} left": "Rough estimate: {0} left",
   "Missing files": "Missing files",
