@@ -6,7 +6,7 @@ function Invoke-GingrLiveCargo([string[]]$CargoArgs,[string]$Label,[int]$StartPe
     $prefix=if ($Label -match 'engine') {'engine'} else {'launcher'}
     $out=Join-Path $session "$prefix-stdout.log"; $err=Join-Path $session "$prefix-stderr.log"
     $oldWhen=$env:CARGO_TERM_PROGRESS_WHEN; $oldWidth=$env:CARGO_TERM_PROGRESS_WIDTH; $oldColor=$env:CARGO_TERM_COLOR
-    $p=$null; $readers=@(); $clock=[Diagnostics.Stopwatch]::StartNew(); $lastOutput=0; $lastBeat=-10; $done=0; $total=0; $target='Starting Cargo'; $previousCpu=@{}; $lastSample=0; $lastPrinted=-60; $lastTarget=''; $exitSeen=$false
+    $p=$null; $readers=@(); $clock=[Diagnostics.Stopwatch]::StartNew(); $lastOutput=0; $lastBeat=-10; $done=0; $total=0; $target='Starting Cargo'; $previousCpu=@{}; $lastSample=0; $lastPrinted=-60; $lastTarget=''; $exitSeen=$false; $fatalSeen=$false
     try {
         $env:CARGO_TERM_PROGRESS_WHEN='always'; $env:CARGO_TERM_PROGRESS_WIDTH='100'; $env:CARGO_TERM_COLOR='never'
         # All arguments are fixed switches or the validated target triple; no shell interpolation.
@@ -31,7 +31,8 @@ function Invoke-GingrLiveCargo([string[]]$CargoArgs,[string]$Label,[int]$StartPe
                     if ($line -match 'Building\s+\[.*?\]\s+(\d+)/(\d+)(?::\s*(.*))?') {
                         $done=[int]$Matches[1];$total=[int]$Matches[2];if ($Matches.ContainsKey(3) -and $Matches[3]) {$target=$Matches[3]}
                     } elseif ($line -match '^\s*Compiling\s+(.+)') {$target=$Matches[1]}
-                    if ($env:GINGR_SIMPLE_BUILD -ne '1' -or $line -match '^\s*(error|warning|Finished|Caused by:)') {
+                    if ($line -match '^\s*error(?:\[.*?\])?:') { $fatalSeen=$true }
+                    if ($fatalSeen -or $env:GINGR_SIMPLE_BUILD -ne '1' -or $line -match '^\s*(error|warning|Finished|Caused by:)') {
                         $color=if ($line -match '^\s*error') {'Red'} elseif ($line -match '^\s*warning') {'Yellow'} else {'Gray'}
                         Write-Host ('  {0} | {1}' -f (Get-Date -Format HH:mm:ss),$line) -ForegroundColor $color
                     }
@@ -54,11 +55,13 @@ function Invoke-GingrLiveCargo([string[]]$CargoArgs,[string]$Label,[int]$StartPe
                 if ($total -gt 0) {$percent=[math]::Min($EndPercent-1,$StartPercent+[math]::Floor(($EndPercent-$StartPercent)*[math]::Min(1,$done/$total)))}
                 $tasks=if ($total -gt 0) {"$done/$total tasks"} else {'Task count pending'}
                 $elapsed=$clock.Elapsed.ToString('hh\:mm\:ss');$quiet=[int]($now-$lastOutput)
+                if ($fatalSeen) {$activity='Build error detected; waiting for remaining jobs'}
                 $status="$tasks | $elapsed | $activity"
                 $taskPercent=if ($total -gt 0) {'{0:N1}%' -f (100*$done/$total)} else {'pending'}
                 $barCount=[int][math]::Floor($percent/5)
                 $bar=('=' * $barCount)+('.' * (20-$barCount))
                 $display=('  [{0}] {1}% est. | {2} | {3} | {4}' -f $bar,$percent,$tasks,$elapsed,$activity)
+                if ($fatalSeen) {$display="  [FAILED] $tasks | $elapsed | $activity"}
                 if ($env:GINGR_SIMPLE_BUILD -eq '1') {
                     if ($now-$lastPrinted -ge 15 -or $exitSeen) {
                         Write-Host $display -ForegroundColor Cyan
@@ -72,7 +75,10 @@ function Invoke-GingrLiveCargo([string[]]$CargoArgs,[string]$Label,[int]$StartPe
         } while (-not $p.HasExited -or @($readers | Where-Object {-not $_.EndOfStream}).Count -gt 0)
         $code=$p.ExitCode
         if (-not $exitSeen) { [ordered]@{Time=(Get-Date -Format o);Stage=$Label;PID=$p.Id;Event='CargoExited';ExitCode=$code} | ConvertTo-Json -Compress | Add-Content (Join-Path $session 'process-events.jsonl') }
-        if ($code -ne 0) {throw "$Label failed (Cargo exit $code). See $prefix-stderr.log."}
+        if ($code -ne 0) {
+            Write-Host "`n  Compiler output (last 100 lines):" -ForegroundColor Red
+            Get-Content -LiteralPath $err -Tail 100 | ForEach-Object {Write-Host $_}
+            throw "$Label failed (Cargo exit $code). See $prefix-stderr.log."}
         Write-Host "  [OK] $Label completed in $($clock.Elapsed.ToString('hh\:mm\:ss'))" -ForegroundColor Green
     } finally {
         foreach ($reader in $readers) {$reader.Dispose()}

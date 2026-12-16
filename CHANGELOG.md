@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.0.1
+
+- Initialize x64 MSVC environment and test C11, SDK linking and AVX2 before Cargo.
+- Show full compiler failure context and failure-aware progress; offer diagnostic folder on failure.
+
 ## 5.0.0
 
 - Add hardware-aware Optimal preset and guarded first-run application.

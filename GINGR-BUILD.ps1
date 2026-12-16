@@ -61,6 +61,9 @@ try {
     Write-Host '[2/4] Verify build dependencies' -ForegroundColor Cyan
     . "$PSScriptRoot\GINGR-SETUP.ps1"
     Initialize-GingrBuild (-not $NoOpen)
+    $stage='Native compiler preflight'
+    . "$PSScriptRoot\scripts\native-preflight.ps1"
+    Initialize-GingrNativeCompiler $session $PSScriptRoot
     $toolchain=foreach ($tool in @('git','cargo','rustc','node','pnpm')) { "${tool} : $(& $tool --version)" }
     $toolchain | Set-Content (Join-Path $session 'toolchain.txt');$toolchain | Write-Host
     if (-not (Test-Path .git)) {
@@ -119,6 +122,11 @@ try {
 }
 Write-Host "Logs: $session" -ForegroundColor Cyan
 Write-Host 'Review diagnostics for private paths before sharing.'
-if ($failure) {throw $failure}
+if ($failure) {
+    Write-Host '  Build did not finish. Existing installed game data was not removed.' -ForegroundColor Yellow
+    Write-Host "  Share: $(Join-Path $PSScriptRoot 'GINGR-Build-Diagnostics.zip')"
+    if ($Interactive) { if ((Read-Host 'Open diagnostic folder? [Y/n]') -notmatch '^(n|no)$') {Invoke-Item $session} }
+    exit 1
+}
 if ($install) {Start-Process -FilePath (Join-Path $PSScriptRoot 'GINGR-Setup.exe')}
 elseif (-not $NoOpen) {Invoke-Item $PSScriptRoot}
