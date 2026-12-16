@@ -1,49 +1,60 @@
-# GINGR v1.1.0 — By GingrSnaps
+# GINGR v2.0.0 — Performance & Accessibility Edition
+**By GingrSnaps | Powered by VODKA / LARP**
 
-A Windows compatibility launcher based on VODKA / LARP. You need your own compatible game files and supported hardware.
+GINGR is an independent Windows compatibility launcher. It requires your own lawfully obtained compatible game files. This source candidate is not a compiled release.
 
-## 1. Install GINGR
+## Quick start: choose your download
+- **Installer:** download `GINGR-Setup.exe` (or versioned setup) from [Releases](https://github.com/gingrsnaps/GINGR/releases) when available. Open it, follow prompts and launch GINGR. No compiler needed.
+- **Portable:** extract the entire portable ZIP and open GINGR.exe. Keep all accompanying files.
+- **Source:** extract the entire source ZIP, open the root GINGR folder and double-click BUILD-GINGR.cmd. Press Enter to build and open the installer. Approve required dependency installation. No EXE exists until compilation succeeds.
 
-**If you downloaded the installer:** open `GINGR-Setup.exe` (or the versioned installer from [GitHub Releases](https://github.com/gingrsnaps/GINGR/releases)). Follow the prompts and launch GINGR. No compiler is required.
+## Building from source
+Close running GINGR and game processes first. Use an SSD with ample free space (30 GiB or more is a planning estimate, not a guarantee). Internet is required for missing dependencies. The menu defaults to Optimized; option 2 selects Maximum, option 3 builds Optimized without installing, option 4 is Fast testing, option 5 repackages a matching clean Optimized build. Option 0 exits. Advanced options retain native output; the default filters routine messages while retaining native output in the diagnostic session.
 
-**If you downloaded the source ZIP:** it contains no EXE yet. Extract the entire ZIP, open the GINGR folder and double-click `BUILD-GINGR.cmd`. Approve required build dependencies. The first Maximum build can take a long time. When successful, `GINGR.exe`, `GINGR-Setup.exe` and `GINGR-Portable.zip` appear in that same folder. Keep all accompanying runtime files. Share the installer or complete portable ZIP, not GINGR.exe alone. Close the game and launcher before rebuilding.
+The progress bar represents estimated stage milestones, not elapsed-time percentage. It may stay at one milestone for a long time. 105/106 and 489/490 are Cargo task counts. Final LLVM optimization or linking can be expensive. Check Task Manager for increasing CPU time in rustc or link before cancelling. A dead-code warning alone does not mean compilation failed. Only verified root publication counts as completion.
 
-## 2. Set up and play
+Optimized uses Thin LTO and eight codegen units for the engine. Maximum uses Fat LTO and one unit; Fast uses no LTO and sixteen units. The launcher independently uses no LTO, sixteen units and optimization level 2. Runtime performance differences have not been benchmarked. The manager selects a conservative job count from available RAM and logical CPU count, unless CARGO_BUILD_JOBS is set. GPU acceleration is not applicable to ordinary Rust compilation.
 
-1. Open GINGR and select your own `game_scarlett_master.exe`.
-2. Open System and verify the required DirectX SDK. Install optional upscaler runtimes only if you intend to use their features.
-3. On Play, choose Low-Spec, Maximum FPS, Balanced, High Quality, Maximum Quality or Maximum Stability. The settings use detected GPU memory, CPU logical cores and available hardware information. They are conservative starting points, not measured FPS predictions. Your output resolution is preserved. Advanced settings remain available.
-4. Click Prepare & Play. The Windows runtime checks its DirectX SDK and attempts device initialization before shader preparation. Preparation can take time, particularly on the first launch.
-5. F9 cycles performance metrics; F10 opens in-game settings.
+The default shared Cargo target is `%LOCALAPPDATA%\GINGR\BuildCache\v2-target`; keep it for reuse. Cargo decides which artifacts are reusable. Changing checkout paths, compiler versions or profiles can trigger rebuilds. Shader replacement outputs remain in the source target folder. Do not delete gameplay caches to accelerate compilation.
 
-## 3. If the game does not start
+After successful publication the root contains GINGR.exe, GINGR-Setup.exe, GINGR-Portable.zip and supporting runtime files. Share the installer or entire portable ZIP, not the standalone launcher. Keep your previous working installer.
 
-Open System and verify the Agility SDK. Error `0x887E0003` means the DirectX SDK configuration was rejected, not necessarily that your GPU is unsupported. Repair the SDK and retry. If it persists, open Logs and copy diagnostics. For an additional test, open PowerShell in the installed GINGR folder and run `.\vodka.exe probe-graphics`. This uses the actual runtime without loading game files. A matching DLL hash does not guarantee device initialization.
+## First launch
+1. Select your own `game_scarlett_master.exe`.
+2. Verify the required DirectX Agility SDK under System. Optional upscalers are needed only for selected features.
+3. Select a graphics preference on Play. Expand Advanced graphics for individual controls, or use Settings for additional controls.
+4. Click Prepare & Play. Initial shader preparation may take considerable time. Mandatory preparation remains enabled.
+5. F9 cycles performance metrics; F10 opens supported in-game settings.
 
-## 4. Reset graphics cache
+## Hardware and graphics
+Windows x64 and the upstream x86-64-v3 CPU baseline and DirectX 12 capabilities are required. The main testing target is compatible mid-range hardware with 6–12 GB VRAM and 16–32 GB RAM; this is not a guarantee of support. AMD, Intel and older GPUs require compatibility testing. See UPSTREAM-README.md for engine requirements.
 
-Close the game and stop preparation. In Settings > Folders choose Reset graphics cache and confirm. Generated shaders, images and DirectStorage caches are moved to a timestamped backup. The next Prepare & Play may take longer. Game files and saves are not reset; original textures are not downloaded. Backups consume disk space. See TROUBLESHOOTING.md for recovery guidance.
+| Mode | Purpose |
+|---|---|
+| Low-Spec | Reduce memory and world complexity |
+| Maximum FPS | Prioritize native rendering speed |
+| Balanced | Mainstream starting point |
+| High Quality | Preserve more visual detail |
+| Maximum Quality | Higher-end hardware |
+| Maximum Stability | Conservative resource pressure |
 
-## 5. Report a problem
+Start with Balanced on a compatible mid-range PC, 1080p, Series S, supported quality upscaling and frame generation off. Reduce texture detail if VRAM is constrained, world density if CPU-limited, and internal resolution if GPU-limited. Low-Spec and 720p are options for limited hardware. Keep Windows pagefile system-managed. FPS caps are targets, not guarantees. Existing upstream CPU scheduling and GPU memory management are retained; no new adaptive runtime resource manager is implemented.
 
-Open Logs > Copy diagnostics or Open Logs Folder. For build errors use the newest file in `build-logs`. Review logs for private information and attach them to [GitHub Issues](https://github.com/gingrsnaps/GINGR/issues). Include your CPU, GPU, RAM, Windows version, driver and steps to reproduce.
+## Troubleshooting and recovery
+- No EXE: check whether Cargo is still running, then inspect the latest build summary and native output. Do not clear caches or delete a working installation.
+- DirectX 0x887E0003: verify or repair Agility SDK in System; the error is not proof that the GPU is unsupported. The installed `vodka.exe probe-graphics` command can test device creation without loading the game.
+- Graphics corruption: close game and preparation, then Settings > Folders > Reset graphics cache. Generated shaders, images and DirectStorage caches are moved to backup. Original game files and saves are not reset. Repreparation may be necessary. See TROUBLESHOOTING.md for recovery.
+- Settings errors: review the displayed message, check folder access, and retry. Do not delete saves.
+- Updating: close GINGR, retain a backup of your saves and previous installer. Root publication attempts rollback on failure; full installer rollback is not implemented.
 
-## Low-end computers
+## Diagnostics
+After completion or a handled failure, the root `GINGR-Build-Diagnostics.zip` contains the timestamped session: transcript, filtered-mode native output, compiler process CPU seconds and memory samples, hardware, toolchain, stage timings, current-session Cargo HTML reports when available, error and summary files. A forcibly closed console may leave only the session in build-logs. Review all logs for private paths before sharing. No automatic upload. Gameplay: Logs > Copy diagnostics or Open Logs Folder. Attach relevant logs, hardware, driver and reproduction steps to [Issues](https://github.com/gingrsnaps/GINGR/issues).
 
-Start with Low-Spec and select 1280×720 manually if necessary. This mode reduces texture detail, crowd density and draw distance. It does not bypass CPU or DirectX requirements. Frame generation is off by default. A 20 or 30 FPS cap is a target, not a guarantee.
+## Support GINGR
+Donations are optional; all features remain available without payment. Verify the destination and network before sending. Addresses supplied by the project owner; ownership has not been independently verified.
+- BTC (Bitcoin mainnet): `bc1qs55elv22k5sg6xw7cqc5z8h72g9afvkj9pnc4n`
+- ETH (Ethereum mainnet): `0x567BEe1c3163E4A3397d34758f9B81c184E17EFa`
+- SOL (Solana mainnet): `4spF8qZPw9fWwBVsu4ucpcbjKzChr7ctYABqbzyxE8zr`
 
-## Compatibility and legal
-
-Windows x64 with the upstream CPU and DirectX requirements is necessary. NVIDIA, AMD and Intel are not guaranteed compatible merely because a profile is offered. AMD and other experimental configurations may have limitations. No proprietary game files are included. GINGR is independent of Rockstar Entertainment, Rockstar Games and Take-Two Interactive. See LICENSE and UPSTREAM-README.md for upstream attribution. Developer instructions: BUILDING.md.
-
-## 6. Build manager and long compilation times
-
-Double-click BUILD-GINGR.cmd. Press Enter for Maximum release and open the installer after success, or choose option 2 for Optimized release (Thin LTO, eight code generation units). Option 3 builds Maximum without opening the installer; option 4 is a fast test build; option 5 repackages a clean, previously compiled Maximum build. Maximum uses Fat LTO and one code generation unit. Optimized may compile faster, but gameplay differences have not been benchmarked. The last Cargo task (for example 105/106) can take much longer than earlier tasks; task count is not elapsed-time percentage. Do not cancel solely because output is quiet. Check Task Manager for rustc/link activity. Keep the same extracted folder and target directory to reuse eligible outputs. Do not clear gameplay caches to speed compilation.
-
-## 7. Build diagnostics
-
-Each build creates a timestamped session in build-logs and a root GINGR-Build-Diagnostics.zip after completion or a caught failure. It contains a transcript, hardware and toolchain details, stage timings, process CPU seconds and working sets, available RAM samples and Cargo timing reports when present. Timing reports may be from a previous build if the current build failed early. Review the archive before sharing: logs may contain local paths and other personal information. Nothing is uploaded automatically. If the console is forcibly closed, the session logs may remain even if the ZIP was not generated. The process sampler runs in the background; use Task Manager for live activity.
-
-## 8. Updating and sharing
-
-Close GINGR and the game before rebuilding. Keep a copy of your last working installer and saves. The root publication script stages and verifies files before replacement and attempts rollback on publication failure. This is not a guarantee of installer rollback. Share GINGR-Setup.exe or the entire portable ZIP, never the standalone launcher. A compiled installer does not require development tools. The source candidate does not include compiled executables.
+## Development and legal
+See BUILDING.md, PERFORMANCE.md, TROUBLESHOOTING.md and RELEASE-VALIDATION.md. The Windows workflow can produce draft release artifacts; test before publishing. GINGR is not affiliated with Rockstar Entertainment, Rockstar Games or Take-Two Interactive. No proprietary game files are distributed. Upstream licenses and attribution are retained in LICENSE and UPSTREAM-README.md. LarpCity source merger remains pending; see docs/LARPCITY-INTEGRATION.md.

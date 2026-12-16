@@ -35,7 +35,7 @@ Packages a checkout with uncommitted changes, including untracked files (test bu
 param(
     [string]$TargetDir = $env:CARGO_TARGET_DIR,
     [switch]$SkipBuild,
-    [ValidateSet("Balanced", "Fast", "Maximum")] [string]$BuildProfile = "Maximum",
+    [ValidateSet("Balanced", "Fast", "Maximum")] [string]$BuildProfile = "Balanced",
     [switch]$ReuseBuildId,
     [switch]$SkipInstaller,
     [switch]$WithLinux,
@@ -128,7 +128,14 @@ function Assert-BuildId([string]$Name, [byte[]]$Bytes, [string]$Expected) {
 function Invoke-Build([string]$Dir, [hashtable]$Env, [scriptblock]$Command) {
     $timer = [Diagnostics.Stopwatch]::StartNew()
     $stageName = $Command.ToString().Trim()
-    Write-Host "`n[BUILD] $stageName" -ForegroundColor Cyan
+    $progress=10; $label='Preparing dependencies'
+    if ($stageName -match 'run build') {$progress=15;$label='Building interface'}
+    if ($stageName -match 'cargo build.*-p larp') {$progress=20;$label='Building compatibility engine'}
+    elseif ($stageName -match 'cargo build') {$progress=65;$label='Building native launcher'}
+    if ($stageName -match 'makensis') {$progress=90;$label='Creating installer'}
+    Write-Progress -Activity 'GINGR build' -Status $label -PercentComplete $progress
+    Write-Host "`n[$progress% stage estimate] $label" -ForegroundColor Cyan
+    if ($env:GINGR_SIMPLE_BUILD -ne '1') {Write-Host $stageName}
     $previous = @{}
     Push-Location -LiteralPath $Dir
     try {
@@ -139,7 +146,13 @@ function Invoke-Build([string]$Dir, [hashtable]$Env, [scriptblock]$Command) {
         # Windows PowerShell turns redirected cargo and pnpm progress on
         # stderr into error records. Judge the native command by its exit code.
         $ErrorActionPreference = 'Continue'
-        & $Command
+        if ($env:GINGR_SIMPLE_BUILD -eq '1' -and $env:GINGR_DIAGNOSTIC_DIR) {
+            & $Command 2>&1 | ForEach-Object {
+                $line=$_.ToString()
+                Add-Content -LiteralPath (Join-Path $env:GINGR_DIAGNOSTIC_DIR 'native-output.log') -Value $line
+                if ($line -match 'error|warning|Building|Finished|Compiling larp') {Write-Host $line}
+            }
+        } else { & $Command }
         if ($LASTEXITCODE -ne 0) { throw "Build step in '$Dir' failed with exit code $LASTEXITCODE." }
     } finally {
         $timer.Stop()
@@ -292,10 +305,14 @@ if ($SkipBuild) {
         RUSTFLAGS = $null
         CARGO_ENCODED_RUSTFLAGS = $null
         CARGO_TARGET_DIR = $launcherTargetDir
+        CARGO_PROFILE_RELEASE_LTO = 'false'
+        CARGO_PROFILE_RELEASE_CODEGEN_UNITS = '16'
+        CARGO_PROFILE_RELEASE_OPT_LEVEL = '2'
         VODKA_BUILD_ID = $buildId
     } { cargo build --release --locked --timings }
 }
 
+Write-Progress -Activity 'GINGR build' -Status 'Packaging verified executables' -PercentComplete 85
 Assert-BuildId 'vodka.exe' ([IO.File]::ReadAllBytes($exe)) $buildId
 Assert-BuildId 'vodka-launcher.exe' ([IO.File]::ReadAllBytes($launcherExe)) $buildId
 

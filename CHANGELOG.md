@@ -1,3 +1,7 @@
+## 2.0.0
+
+- Optimized default build, independent launcher optimization, stage progress, adaptive job limit, shared target cache and optional donations.
+
 ## 1.1.0
 
 - Interactive build manager, stage timing, compiler activity sampling and local diagnostic archive.

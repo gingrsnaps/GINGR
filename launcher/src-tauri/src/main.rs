@@ -796,7 +796,7 @@ fn main() {
 
 // Preserve existing installations without selecting a developer-specific drive
 // on a new player's PC just because a folder happens to exist there.
-#[cfg(any(windows, test))]
+#[cfg(test)]
 fn use_legacy_directory(dir: &Path, debug: bool) -> bool {
     dir.join("launcher-config.json").is_file() || (debug && dir.parent().is_some_and(Path::is_dir))
 }

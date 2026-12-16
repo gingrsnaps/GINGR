@@ -1,7 +1,3 @@
-# Building GINGR v1.1.0
-
-Local Windows: extract all files, close any running GINGR/game processes and run root BUILD-GINGR.cmd. Maximum is the default. Approve dependency prompts. Successful builds publish GINGR.exe, GINGR-Setup.exe and GINGR-Portable.zip to the root; internal dist artifacts remain versioned. Build transcripts are in build-logs. Keep target for reuse. Do not distribute source as a player release.
-
-Hosted Windows: commit the complete source including .github and .cargo, then run Actions > GINGR v1.1.0 Windows installer. Download the versioned Windows artifact after success. Optional publish creates a draft release. Test installation and gameplay before publishing. Download build logs on failure.
-
-VERSION is the release version; update launcher manifests and the first numeric changelog heading to match. scripts/check-version.ps1 validates them before setup. Native compilation and GPU testing remain necessary.
+# Building GINGR v2.0.0
+See README.md for menu, profiles, cache location and diagnostics. Direct PowerShell: .\GINGR-BUILD.ps1 -BuildProfile Balanced -NoOpen. Maximum and Fast are alternatives. -PackageOnly requires matching clean artifacts. CARGO_TARGET_DIR and CARGO_BUILD_JOBS can override defaults. Keep source and shader output folders. Shared cache lock prevents concurrent manager builds using that cache. Direct script invocations do not take that lock.
+Hosted Windows: commit complete source including .github and .cargo, then Actions > GINGR v2.0.0 Windows installer > Run workflow. Download verified artifacts and test before publishing draft release. VERSION, launcher manifests and first numeric CHANGELOG heading must agree. Native Windows validation remains required.

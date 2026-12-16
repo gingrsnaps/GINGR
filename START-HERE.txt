@@ -1,5 +1,7 @@
-GINGR v1.1.0 SOURCE — NO EXE INCLUDED
-Run BUILD-GINGR.cmd in this folder. Maximum build.
-After success open GINGR.exe or GINGR-Setup.exe here.
-Players should download the compiled installer from GitHub Releases.
-See README.md for details.
+GINGR v2.0.0 SOURCE — NO EXE INCLUDED
+1. Extract everything. Double-click BUILD-GINGR.cmd in this folder.
+2. Press Enter for Optimized build and installation.
+3. Wait for verified completion. GINGR-Setup.exe appears here.
+4. Install, select your game, choose Balanced and Prepare & Play.
+If a build fails, review GINGR-Build-Diagnostics.zip or build-logs.
+Players should use the compiled installer when available. See README.md.

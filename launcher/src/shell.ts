@@ -615,6 +615,28 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     case 'open-logs':
       await invoke<void>('open_logs')
       break
+    case 'support-gingr': {
+      const dialog = document.createElement('dialog')
+      dialog.className = 'save-confirm'
+      dialog.setAttribute('aria-label', 'Support GINGR')
+      const wallets = [
+        ['Bitcoin (BTC) — Bitcoin mainnet', 'bc1qs55elv22k5sg6xw7cqc5z8h72g9afvkj9pnc4n'],
+        ['Ethereum (ETH) — Ethereum mainnet', '0x567BEe1c3163E4A3397d34758f9B81c184E17EFa'],
+        ['Solana (SOL) — Solana mainnet', '4spF8qZPw9fWwBVsu4ucpcbjKzChr7ctYABqbzyxE8zr'],
+      ]
+      dialog.innerHTML = `<h2>Support GINGR</h2><p>Optional donations. Verify the address and network before sending. Transfers are irreversible.</p>${wallets.map(([name,address],i) => `<p><strong>${name}</strong></p><input readonly aria-label="${name}" value="${address}" style="width:100%"><button type="button" class="btn sm" data-wallet="${i}">Copy address</button>`).join('')}<p role="status"></p><form method="dialog"><button class="btn" autofocus>Close</button></form>`
+      dialog.querySelectorAll<HTMLButtonElement>('[data-wallet]').forEach(button => {
+        button.onclick = async () => {
+          const status = dialog.querySelector('[role="status"]')!
+          try { await navigator.clipboard.writeText(wallets[Number(button.dataset.wallet)][1]); status.textContent = 'Address copied.' }
+          catch { status.textContent = 'Copy failed. Select and copy the address manually.' }
+        }
+      })
+      dialog.addEventListener('close', () => dialog.remove(), {once:true})
+      document.body.append(dialog)
+      dialog.showModal()
+      break
+    }
     case 'open-link':
       await invoke<void>('open_link', { name: triggerBtn?.dataset.link ?? '' })
       break
@@ -707,6 +729,7 @@ function mountShell(): void {
           </nav>
           <div class="rail-footer">
             <div class="rail-links">
+              <button type="button" class="rail-link" data-action="support-gingr">Support GINGR</button>
               <button type="button" class="rail-link" data-action="open-link" data-link="source">GINGR GitHub</button>
               <button type="button" class="rail-link" data-action="open-link" data-link="report-issue">Report a problem</button>
             </div>

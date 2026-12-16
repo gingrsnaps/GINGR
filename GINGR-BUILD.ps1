@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$NoOpen, [ValidateSet('Balanced','Fast','Maximum')] [string]$BuildProfile='Maximum', [switch]$PackageOnly, [switch]$Interactive)
+param([switch]$NoOpen, [ValidateSet('Balanced','Fast','Maximum')] [string]$BuildProfile='Balanced', [switch]$PackageOnly, [switch]$Interactive)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 . "$PSScriptRoot\scripts\check-version.ps1"
@@ -9,17 +9,17 @@ if ($Interactive) {
     Write-Host "`n  GINGR  /  v$version" -ForegroundColor Yellow
     Write-Host '  BY GINGRSNAPS | VODKA / LARP'
     Write-Host ('='*64) -ForegroundColor DarkGray
-    Write-Host '  1  Maximum release - build and open installer (default)'
-    Write-Host '  2  Optimized release - Thin LTO, build and open installer'
-    Write-Host '  3  Maximum release - build only'
+    Write-Host '  1  Build & install (Optimized, default)' -ForegroundColor Green
+    Write-Host '  2  Advanced: Maximum engine build & install'
+    Write-Host '  3  Advanced: Optimized build only'
     Write-Host '  4  Fast release - development/testing'
-    Write-Host '  5  Repackage existing Maximum build'
+    Write-Host '  5  Advanced: Repackage existing Optimized build'
     Write-Host '  0  Exit'
     $choice=Read-Host 'Select option [1]'
     switch ($choice) {
         '' {$install=$true}
         '1' {$install=$true}
-        '2' {$BuildProfile='Balanced';$install=$true}
+        '2' {$BuildProfile='Maximum';$install=$true}
         '3' {}
         '4' {$BuildProfile='Fast'}
         '5' {$PackageOnly=$true}
@@ -35,6 +35,8 @@ $session=Join-Path $logDir $stamp
 New-Item -ItemType Directory -Force $session | Out-Null
 $env:GINGR_DIAGNOSTIC_DIR=$session
 $timer=[Diagnostics.Stopwatch]::StartNew()
+$env:GINGR_SIMPLE_BUILD=if ($Interactive -and $choice -in @('','1')) {'1'} else {'0'}
+$cacheLock=$null
 $stage='Preflight';$failure=$null;$monitor=$null;$transcribing=$false
 try {
     Start-Transcript -Path (Join-Path $session 'build.log');$transcribing=$true
@@ -47,6 +49,7 @@ try {
     $drive=(Get-Item $PSScriptRoot).PSDrive
     if ($drive.Free -lt 10GB) {throw 'Less than 10 GiB free on source drive. Free space before building.'}
     if ($drive.Free -lt 30GB) {Write-Warning 'Less than 30 GiB free; compilation may require more space.'}
+    Write-Progress -Activity 'GINGR build' -Status 'System checks complete' -PercentComplete 3
     $stage='Dependencies'
     Write-Host '[2/4] Verify build dependencies' -ForegroundColor Cyan
     . "$PSScriptRoot\GINGR-SETUP.ps1"
@@ -60,6 +63,14 @@ try {
     }
     $dirty=@(git status --porcelain=v1 --untracked-files=all);if ($LASTEXITCODE) {throw 'git status failed'}
     $stage='Compile and package'
+    if (-not $env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR=Join-Path $env:LOCALAPPDATA 'GINGR\BuildCache\v2-target' }
+    New-Item -ItemType Directory -Force $env:CARGO_TARGET_DIR | Out-Null
+    $cacheLock=[IO.File]::Open((Join-Path $env:CARGO_TARGET_DIR 'gingr-build.lock'),'OpenOrCreate','ReadWrite','None')
+    if ((Get-Item $env:CARGO_TARGET_DIR).PSDrive.Free -lt 10GB) {throw 'Insufficient space on build cache drive.'}
+    $jobs=[math]::Max(1,[math]::Min(($cpu | Measure-Object NumberOfLogicalProcessors -Sum).Sum,[math]::Floor(($os.FreePhysicalMemory/1MB-2)/2)))
+    if (-not $env:CARGO_BUILD_JOBS) {$env:CARGO_BUILD_JOBS=[string]$jobs}
+    Write-Host "Compiler jobs: $env:CARGO_BUILD_JOBS | Cache: $env:CARGO_TARGET_DIR"
+    Write-Progress -Activity 'GINGR build' -Status 'Dependencies ready' -PercentComplete 10
     Write-Host '[3/4] Compile and package. Final linking can be quiet for a long time.' -ForegroundColor Cyan
     $monitor=Start-Job -FilePath "$PSScriptRoot\scripts\monitor-build.ps1" -ArgumentList $PID,$session
     if ($dirty.Count) {
@@ -67,12 +78,14 @@ try {
         & "$PSScriptRoot\scripts\build-release.ps1" -AllowDirty -BuildProfile $BuildProfile
     } elseif ($PackageOnly) { & "$PSScriptRoot\scripts\build-release.ps1" -SkipBuild -BuildProfile $BuildProfile }
     else { & "$PSScriptRoot\scripts\build-release.ps1" -ReuseBuildId -BuildProfile $BuildProfile }
+    Write-Progress -Activity 'GINGR build' -Status 'Verifying root outputs' -PercentComplete 95
     $stage='Publish'
     Write-Host '[4/4] Verify and publish root files' -ForegroundColor Cyan
     & "$PSScriptRoot\scripts\publish-root.ps1" -Repo $PSScriptRoot -Version $version
+    Write-Progress -Activity 'GINGR build' -Status 'Verified' -PercentComplete 100
     Write-Host 'BUILD COMPLETED | GINGR-Setup.exe / GINGR.exe / GINGR-Portable.zip' -ForegroundColor Green
 } catch {
-    $failure=$_.ToString();Write-Host "BUILD FAILED ($stage): $failure" -ForegroundColor Red
+    $failure=($_ | Out-String); $failure | Set-Content (Join-Path $session 'errors.log');Write-Host "BUILD FAILED ($stage): $failure" -ForegroundColor Red
 } finally {
     if ($monitor) {Stop-Job $monitor -ErrorAction SilentlyContinue;Remove-Job $monitor -Force -ErrorAction SilentlyContinue}
     $timer.Stop()
@@ -81,12 +94,14 @@ try {
     foreach ($name in @('runtime','launcher')) {
         $timingRoot=if ($name -eq 'runtime') {$target} else {Join-Path $target 'launcher'}
         $report=Join-Path $timingRoot 'cargo-timings\cargo-timing.html'
-        if (Test-Path $report) {Copy-Item $report (Join-Path $session ('cargo-'+$name+'-timings.html')) -ErrorAction SilentlyContinue}
+        if ((Test-Path $report) -and (Get-Item $report).LastWriteTime -ge (Get-Item $session).CreationTime) {Copy-Item $report (Join-Path $session ('cargo-'+$name+'-timings.html')) -ErrorAction SilentlyContinue}
     }
     [ordered]@{Version=$version;Profile=$BuildProfile;Stage=$stage;Success=($null -eq $failure);Error=$failure;ElapsedSeconds=$timer.Elapsed.TotalSeconds} | ConvertTo-Json | Set-Content (Join-Path $session 'build-summary.json')
     if ($transcribing) {Stop-Transcript}
     try {Compress-Archive -Path (Join-Path $session '*') -DestinationPath (Join-Path $PSScriptRoot 'GINGR-Build-Diagnostics.zip') -Force} catch {Write-Warning "Diagnostic ZIP failed: $_"}
     Remove-Item Env:GINGR_DIAGNOSTIC_DIR -ErrorAction SilentlyContinue
+    Write-Progress -Activity 'GINGR build' -Completed
+    if ($cacheLock) {$cacheLock.Dispose()}
     $lock.Dispose()
 }
 Write-Host "Logs: $session" -ForegroundColor Cyan

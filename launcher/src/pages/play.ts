@@ -226,8 +226,10 @@ function renderQuickGraphicsInner(): string {
       <div class="quick-pair">${control}</div>
       ${note}
     </div>`
+  const advanced = (el('gingr-advanced-graphics') as HTMLDetailsElement | null)?.open ?? false
   return `<div class="quick-grid">
     ${row(t('Preset'), preset.hint, preset.control, overrides)}
+    <details id="gingr-advanced-graphics" ${advanced ? 'open' : ''} style="grid-column:1/-1"><summary>Advanced graphics</summary><div class="quick-grid">
     ${row(t('Console profile'), t('Series S uses less video memory. Series X shows more detail.'),
       renderSegmentedHtml('option', 'console', state.config.launch.console, [
         { value: 'series-s', label: 'Series S' }, { value: 'series-x', label: 'Series X' },
@@ -242,7 +244,7 @@ function renderQuickGraphicsInner(): string {
       renderSegmentedHtml('setting', 'frame_generation', fg, frameGenerationOptions()) + generatorSelect(generatorDisabled),
       wantsXessFg ? runtimeNote('xess') : runtimeNote('dlss'))}
     ${row(t('FPS cap'), pins?.frame_rate ? pinned : '', renderSegmentedHtml('setting', 'frame_rate', settingValue('frame_rate'), segmentedTitleControls.frame_rate))}
-  </div>`
+  </div></details></div>`
 }
 
 function updateQuickGraphics(): void {
