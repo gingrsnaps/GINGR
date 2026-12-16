@@ -15,7 +15,12 @@ fn main() {
         panic!("libdeflate: no sources at {} (set LARP_DEFLATE_SRC)", root.display());
     }
     let lib = root.join("lib");
-    cc::Build::new()
+    let mut build = cc::Build::new();
+    let compiler = build.get_compiler();
+    if compiler.is_like_msvc() && !compiler.is_like_clang_cl() {
+        build.flag("/experimental:c11atomics");
+    }
+    build
         .include(&root)
         // (Its atomics, `stdatomic.h`, need C11: `/std:c11` under MSVC.)
         .std("c11")

@@ -36,8 +36,8 @@ __m256i test(__m256i a, __m256i b) { return _mm256_add_epi32(a,b); }
     Push-Location $probe
     try {
         $ErrorActionPreference = 'Continue'
-        & $cl /nologo /std:c11 c11.c /Fe:c11.exe 2>&1 | ForEach-Object { Add-Content $log $_.ToString() }
-        if ($LASTEXITCODE -ne 0) { throw "C11/Windows SDK compiler test failed. See $log. Update MSVC and Windows SDK using Visual Studio Installer." }
+        & $cl /nologo /std:c11 /experimental:c11atomics c11.c /Fe:c11.exe 2>&1 | ForEach-Object { Add-Content $log $_.ToString() }
+        if ($LASTEXITCODE -ne 0) { throw "C11/Windows SDK compiler test failed. See $log. Inspect the actual compiler output; C11 atomics require /experimental:c11atomics." }
         & $cl /nologo /c /arch:AVX2 avx2.c 2>&1 | ForEach-Object { Add-Content $log $_.ToString() }
         if ($LASTEXITCODE -ne 0) { throw "AVX2 compiler test failed. See $log. Repair the x64 C++ toolchain." }
     } finally { Pop-Location }

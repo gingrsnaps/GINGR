@@ -1,3 +1,8 @@
+# GINGR v5.0.2
+
+- Enable MSVC C11 atomics explicitly in native preflight and libdeflate compilation.
+- Preserve Opus and engine code; original Opus failure remains unconfirmed.
+
 # Changelog
 
 ## 5.0.1
