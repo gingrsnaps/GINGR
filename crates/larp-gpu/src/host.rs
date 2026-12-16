@@ -15609,6 +15609,8 @@ struct Meter {
     /// ([`Meter::intervals_line`]).
     presented: Option<std::time::Instant>,
     intervals: Vec<u32>,
+    last_hitch_log: Option<std::time::Instant>,
+    suppressed_hitches: u64,
     prep_copies: HitchCopies,
     back_copies: HitchCopies,
     /// The caption the window had, once read.
@@ -15628,6 +15630,8 @@ impl Meter {
             logged: now,
             presented: None,
             intervals: Vec::new(),
+            last_hitch_log: None,
+            suppressed_hitches: 0,
             prep_copies: HitchCopies::default(),
             back_copies: HitchCopies::default(),
             caption: None,
@@ -15693,7 +15697,12 @@ impl Meter {
             if thresh > 0 && u64::from(dt_us) >= thresh && !crate::pipeline::startup_active() {
                 // Samples overlap across workers and nested waits. They
                 // cannot be summed or subtracted from wall-clock time.
+                let emit = self.last_hitch_log.is_none_or(|last| now.duration_since(last) >= std::time::Duration::from_secs(1));
+                if emit {
+                self.last_hitch_log = Some(now);
+                let suppressed_hitches = std::mem::take(&mut self.suppressed_hitches);
                 tracing::warn!(
+                    suppressed_hitches,
                     dt_ms = format_args!("{:.1}", f64::from(dt_us) / 1e3),
                     present_ms = format_args!("{:.1}", h_us[HITCH_PRESENT] as f64 / 1e3),
                     dlssfg_ms = format_args!("{:.1}", h_us[HITCH_DLSSFG] as f64 / 1e3),
@@ -15724,6 +15733,9 @@ impl Meter {
                         "fence waits: cumulative CPU elapsed for waits completed since last present across all threads \
                          (may overlap, neither GPU time nor frame attribution)"
                     );
+                }
+                } else {
+                    self.suppressed_hitches = self.suppressed_hitches.saturating_add(1);
                 }
             }
         }

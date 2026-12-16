@@ -2,7 +2,7 @@
 
 Default Prepare & Play performs explicit preparation once per launcher session and then uses upstream Play. The launch menu offers Play (upstream compatibility), which directly invokes the engine without an extra probe or preparation child; use this for diagnosis or an already prepared cache. No persistent readiness is claimed. System runtime repair remains available. Windows minimization waits for a visible engine-owned root window; this is not proof of rendering. Keep saves and caches intact. Older release notes below describe historical behavior.
 
-# GINGR v6.2.0 — Adaptive Performance — Source Candidate
+# GINGR v6.3.0 — Runtime Performance — Source Candidate
 **By GingrSnaps | Powered by VODKA / LARP**
 
 GINGR is an independent Windows compatibility launcher. It requires your own lawfully obtained compatible game files. This source candidate is not a compiled release.
@@ -164,3 +164,6 @@ Use BUILD-GINGR.cmd, option 2. Fresh installations attempt Optimal before launch
 
 ## 6.2.0 build recovery
 Extract to a new folder and run BUILD-GINGR.cmd, option 2. The guided build uses a new checkout/toolchain-specific target directory and leaves v2-target untouched. Native sources are verified against the bundled manifest and resolved from the current checkout. The first build will be slower. If it fails, share GINGR-Build-Diagnostics.zip after reviewing private paths. Native dependency errors now appear in native-dependencies-stderr.log. No automatic destructive cache cleanup or retry is performed. Windows compilation and gameplay remain unverified.
+
+## v6.3 runtime investigation
+See PERFORMANCE.md for controlled tests and scripts/runtime-report.py for offline log comparison. Existing manual settings are preserved; select Optimal explicitly to test new defaults.

@@ -60,10 +60,10 @@ function graphicsPresets() {
     const budgetGpu = /\b(?:RTX 20[56]0|RTX 3050|GTX|RX 6[345]00|RX 5500)\b/i.test(hw?.gpu ?? '')
     const lowMemory = vram < 6 || (ram > 0 && ram < 16)
     const mode = optimal ? (lowMemory || (budgetGpu && pixels > 2200000) ? 'performance' : constrained || budgetGpu || pixels > 4000000 ? 'balanced' : 'quality') : low || stable || (constrained && fast) ? 'performance' : fast || constrained ? 'balanced' : 'quality'
-    const density = optimal && (cores < 8 || lowMemory) ? '40%' : low ? '40%' : stable ? '50%' : constrained ? '65%' : (quality || high) && cores >= 12 ? '100%' : '75%'
+    const density = optimal && (cores < 16 || lowMemory) ? '40%' : low ? '40%' : stable ? '50%' : constrained ? '65%' : (quality || high) && cores >= 12 ? '100%' : '75%'
     const launch: Partial<LaunchOptions> = {
       console: quality && vram >= 16 && cores >= 12 && ram >= 32 ? 'series-x' : 'series-s',
-      prepareMode: 'full', lazyPipelines: false, useMfgUnlocker: false, subrenderWorkers: 0,
+      prepareMode: 'full', lazyPipelines: false, useMfgUnlocker: false, subrenderWorkers: optimal ? (cores < 12 ? 5 : 6) : 0,
       dlssInt8: 'off', dlssPreset: 'default', cardBudget: null, streamBudget: null, keptMipsMb: null, mipBias: null,
     }
     if (optimal && display) {
@@ -72,10 +72,10 @@ function graphicsPresets() {
     }
     const settings: Values = {
       upscaler: dlss ? 'dlss' : 'fsr', upscaler_mode: mode, frame_generation: 'off',
-      texture_detail: low || vram < 6 ? '2 levels down' : constrained || fast || stable || (optimal && wide && vram < 12) ? '1 level down' : 'full',
-      draw_scale: optimal && lowMemory ? '70%' : low ? '70%' : stable || fast || constrained ? '80%' : '100%', crowd_density: density, traffic_density: density,
+      texture_detail: low || vram < 6 ? '2 levels down' : constrained || fast || stable || (optimal && vram < 12) ? '1 level down' : 'full',
+      draw_scale: optimal && (lowMemory || cores < 16) ? '70%' : low ? '70%' : stable || fast || constrained ? '80%' : '100%', crowd_density: density, traffic_density: density,
       motion_blur: 'off', depth_of_field: high ? 'default' : 'off', frame_warp: 'off', neural_rendering: 'off', ray_reconstruction: 'off',
-      frame_rate: low && constrained ? '20' : fast && !constrained ? '40' : '30',
+      frame_rate: optimal ? '30' : low && constrained ? '20' : fast && !constrained ? '40' : '30',
     }
     settings.reflex = dlss ? 'on' : 'off'
     for (const [key] of presetOverrides()) delete settings[key]

@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.3.0
+
+- Conservative six-worker Optimal starting profile and 30 FPS target.
+- Rate-limit detailed hitch warnings while retaining periodic frame metrics.
+- Add runtime timing analysis and controlled comparison tools.
+- Preserve upstream launch, synchronization and cache semantics; native performance remains unvalidated.
+
 ## 6.2.0
 
 - Restore upstream Play sequence and environment; explicit Prepare & Play remains the normal cold-session action.

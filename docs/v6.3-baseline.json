@@ -1,0 +1,72 @@
+[
+  {
+    "file": "launcher(5).log",
+    "sessions": [
+      {
+        "sampled_hitches": 5,
+        "suppressed_reported": 0,
+        "dt_ms": {
+          "median": 85.9,
+          "max": 2315.2
+        },
+        "thin_wait_ms": {
+          "median": 0.4,
+          "max": 46.9
+        },
+        "prep_ms": {
+          "median": 0.8,
+          "max": 1.2
+        },
+        "gpu_wait_ms": {
+          "median": 0.0,
+          "max": 0.0
+        },
+        "pso_wait_ms": {
+          "median": 0.0,
+          "max": 7.4
+        },
+        "frame_wait_ms": {
+          "median": 0.0,
+          "max": 0.0
+        },
+        "draws": {
+          "median": 18.0,
+          "max": 36.0
+        }
+      },
+      {
+        "sampled_hitches": 293,
+        "suppressed_reported": 0,
+        "dt_ms": {
+          "median": 179.4,
+          "max": 3068.5
+        },
+        "thin_wait_ms": {
+          "median": 70.1,
+          "max": 2196.5
+        },
+        "prep_ms": {
+          "median": 60.9,
+          "max": 397.4
+        },
+        "gpu_wait_ms": {
+          "median": 0.0,
+          "max": 0.0
+        },
+        "pso_wait_ms": {
+          "median": 0.0,
+          "max": 1496.0
+        },
+        "frame_wait_ms": {
+          "median": 0.0,
+          "max": 28.7
+        },
+        "draws": {
+          "median": 1722.0,
+          "max": 12498.0
+        }
+      }
+    ],
+    "warning": "Hitch-only samples, not all frames. Timing categories may overlap; rate-limited samples are not directly comparable to exhaustive counts."
+  }
+]
