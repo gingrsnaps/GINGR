@@ -1,6 +1,13 @@
 // Full Japanese (ja) launcher translations for VODKA.
 // English source text is the fallback and the lookup key. Keep numbered placeholders ({0}, {1}, ...) intact.
 export default {
+  "Maximum FPS": "Maximum FPS",
+  "Maximum Quality": "Maximum Quality",
+  "Maximum Stability": "Maximum Stability",
+  "Reflex on; MFG-Unlocker off": "Reflex on; MFG-Unlocker off",
+  "DLSS Quality + Reflex; FG off": "DLSS Quality + Reflex; FG off",
+  "FSR Quality; FG off": "FSR Quality; FG off",
+
   "RTX 40 Series": "RTX 40 Series",
   "RTX 50 Series": "RTX 50 Series",
   "By GingrSnaps": "By GingrSnaps",

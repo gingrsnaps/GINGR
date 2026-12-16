@@ -301,13 +301,13 @@ select:disabled {
 }
 
 .rail-link {
-  --link-bg: #4641d9;
-  --link-hi: #5550e2;
-  --link-fg: #ffffff;
+  --link-bg: #24211e;
+  --link-hi: #3b2d21;
+  --link-fg: #e6ad7d;
   display: flex;
   align-items: center;
   gap: 9px;
-  min-height: 50px;
+  min-height: 34px;
   padding: 6px 10px;
   border: 0;
   border-radius: var(--r);

@@ -9,6 +9,7 @@ fn hardware_fixture() -> hardware::Hardware {
         vendor_id: None,
         vram_bytes: Some(8 << 30),
         logical_cores: 8,
+        cpu: None, ram_bytes: None,
     }
 }
 

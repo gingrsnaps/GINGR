@@ -260,7 +260,38 @@ impl Runner {
         #[cfg(windows)]
         if matches!(kind, Kind::Play | Kind::Shaders) {
             let sdk = config.paths.larp_exe.parent().context("Runtime executable has no parent")?.join("D3D12").join("D3D12Core.dll");
-            ensure!(sdk.is_file(), "Missing DirectX Agility SDK: {}. Reinstall GINGR v0.5.0 from a complete package.", sdk.display());
+            use sha2::{Digest, Sha256};
+            let verified = (|| -> Result<()> {
+                let mut file = File::open(&sdk).with_context(|| format!("Missing DirectX Agility SDK: {}", sdk.display()))?;
+                let mut digest = Sha256::new();
+                std::io::copy(&mut file, &mut digest)?;
+                ensure!(format!("{:x}", digest.finalize()).eq_ignore_ascii_case("70A6D47D335B4A15180544C01A35B84474522A369DC582D85FE057313A3AEAA0"), "DirectX Agility SDK hash mismatch: {}", sdk.display());
+                Ok(())
+            })();
+            if let Err(error) = verified {
+                output.status.startup_error = Some(StartupError::Agility);
+                anyhow::bail!("{error:#}. Repair Agility SDK in System before playing.");
+            }
+            output.note("DirectX Agility SDK 1.620.2 core hash verified.");
+            // Run the same executable's graphics initialization, with the same
+            // environment and working directory as the planned game process.
+            let mut probe = Command::new(first.get_program());
+            probe.arg("probe-graphics");
+            probe.stdout(Stdio::piped()).stderr(Stdio::piped());
+            if let Some(dir) = first.get_current_dir() { probe.current_dir(dir); }
+            for (key, value) in first.get_envs() {
+                if let Some(value) = value { probe.env(key, value); } else { probe.env_remove(key); }
+            }
+            use std::os::windows::process::CommandExt;
+            probe.creation_flags(0x0800_0000);
+            let report = self.execute_phase(probe, output, false, Kind::Shaders)?;
+            self.check_cancelled()?;
+            if !report.exit.success() {
+                let (cause, startup, _) = diagnose_exit(Kind::Shaders, &report, root, &config.paths.data_dir, if nvidia { Some(0x10de) } else { None });
+                output.status.startup_error = startup;
+                anyhow::bail!("Graphics device verification failed: {cause}");
+            }
+            output.note("Native graphics device verification passed.");
         }
         if apply_truekeys_compat(
             &mut first,
@@ -301,7 +332,12 @@ impl Runner {
             let prepared = self.execute_phase(prep, output, false, Kind::Shaders)?;
             self.check_cancelled()?;
             let (failed, message) = prepared.diagnostics.preparation.outcome(&config.launch.prepare_mode);
-            ensure!(prepared.exit.success() && !failed && !prepared.compatibility_mode,
+            if !prepared.exit.success() {
+                let (cause, startup, _) = diagnose_exit(Kind::Shaders, &prepared, root, &config.paths.data_dir, if nvidia { Some(0x10de) } else { None });
+                output.status.startup_error = startup;
+                anyhow::bail!("Shader preparation could not start or complete: {cause}");
+            }
+            ensure!(!failed && !prepared.compatibility_mode,
                 "Mandatory shader preparation failed: {message}");
             output.note(message);
             output.status.done = None;

@@ -10,6 +10,8 @@ pub struct Hardware {
     pub vendor_id: Option<u32>,
     pub vram_bytes: Option<usize>,
     pub logical_cores: usize,
+    pub cpu: Option<String>,
+    pub ram_bytes: Option<u64>,
     pub os: String,
     pub driver: Option<String>,
 }
@@ -34,6 +36,7 @@ mod tests {
                 vendor_id: vendor,
                 vram_bytes: None,
                 logical_cores: 8,
+                cpu: None, ram_bytes: None,
                 os: "Windows".into(),
                 driver: None,
             };

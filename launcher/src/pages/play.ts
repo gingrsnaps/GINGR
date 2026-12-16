@@ -139,7 +139,7 @@ function playHeading(): [string, string] {
   }
   const gpu = compactGpuName(state.hardware?.gpu)
   const vram = state.hardware?.vramBytes
-  return [shadersReady() ? t('Ready to play') : t('Play'), vram ? t('{0} · {1} video memory', gpu, formatBytes(vram)) : gpu]
+  return [shadersReady() ? t('Ready to play') : t('Play'), [vram ? t('{0} · {1} video memory', gpu, formatBytes(vram)) : gpu, state.hardware?.cpu, state.hardware?.ramBytes ? `${formatBytes(state.hardware.ramBytes)} RAM` : null].filter(Boolean).join(' · ')]
 }
 
 function renderFactsBarInner(): string {

@@ -11,7 +11,7 @@ pub fn detect() -> Hardware {
                 DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IDXGIAdapter1, IDXGIDevice, IDXGIFactory1,
                 IDXGIFactory6,
             },
-            System::SystemInformation::OSVERSIONINFOW,
+            System::SystemInformation::{OSVERSIONINFOW, GlobalMemoryStatusEx, MEMORYSTATUSEX},
         },
         core::Interface,
     };
@@ -68,7 +68,11 @@ pub fn detect() -> Hardware {
         (version != 0).then(|| driver_version(desc.VendorId, version))
     });
     let adapter = adapter.map(|(_, desc)| desc);
+    let mut memory = MEMORYSTATUSEX { dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() };
+    let ram_bytes = unsafe { GlobalMemoryStatusEx(&mut memory) }.ok().map(|_| memory.ullTotalPhys);
     Hardware {
+        cpu: super::checks::reg_value(r"HKLM\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString"),
+        ram_bytes,
         driver,
         gpu: adapter.as_ref().map(|desc| {
             String::from_utf16_lossy(&desc.Description)

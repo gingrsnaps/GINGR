@@ -89,6 +89,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Verify the actual runtime graphics device without loading game files.
+    ProbeGraphics,
     /// Replay a private descriptor table trace on the CPU with the title closed.
     #[cfg(feature = "replay")]
     ReplayTables {
@@ -273,6 +275,7 @@ fn main() -> Result<()> {
     larp_tracy::wait_for_profiler();
     let cli = Cli::parse();
     match cli.command {
+        Command::ProbeGraphics => larp_gpu::require_gameplay_device().map_err(anyhow::Error::msg),
         #[cfg(feature = "replay")]
         Command::ReplayTables { capture, out, iterations, workers } => {
             larp_gpu::tablefill::replay::run(&capture, &out, iterations, workers)

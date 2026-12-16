@@ -110,6 +110,7 @@ fn linux_facts_skip_connectors_and_exclude_unrelated_device_fields() {
         vendor_id: None,
         vram_bytes: None,
         logical_cores: 4,
+        cpu: None, ram_bytes: None,
         os: "linux".into(),
         driver: None,
     };
@@ -144,6 +145,7 @@ fn probe() -> (Hardware, usize) {
         vendor_id: None,
         vram_bytes: None,
         logical_cores: std::thread::available_parallelism().map_or(1, usize::from),
+        cpu: None, ram_bytes: None,
         os: std::env::consts::OS.to_owned(),
     };
     let root = Path::new("/");
@@ -204,6 +206,7 @@ fn vram_is_correlated_by_pci_address() {
         vendor_id: None,
         vram_bytes: None,
         logical_cores: 1,
+        cpu: None, ram_bytes: None,
         os: String::new(),
         driver: None,
     };

@@ -170,6 +170,8 @@ export interface Hardware {
   gpu: string | null
   vendorId: number | null
   vramBytes: number | null
+  cpu?: string | null
+  ramBytes?: number | null
   logicalCores: number
   os: string
 }

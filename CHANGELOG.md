@@ -1,3 +1,9 @@
+## 0.7.0
+
+- Four hardware-aware graphics modes; conservative automatic settings.
+- Verify Agility SDK hash before launch and retain underlying preparation failure.
+- Add native device probe and simplify documentation.
+
 ## 0.6.0
 
 - Root build shortcut, Maximum default, verified root output publication and early version validation.
