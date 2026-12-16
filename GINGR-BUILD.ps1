@@ -83,7 +83,12 @@ try {
     Write-Host '[4/4] Verify and publish root files' -ForegroundColor Cyan
     & "$PSScriptRoot\scripts\publish-root.ps1" -Repo $PSScriptRoot -Version $version
     Write-Progress -Activity 'GINGR build' -Status 'Verified' -PercentComplete 100
-    Write-Host 'BUILD COMPLETED | GINGR-Setup.exe / GINGR.exe / GINGR-Portable.zip' -ForegroundColor Green
+    Write-Host ('='*72) -ForegroundColor DarkGray
+    Write-Host ('  BUILD COMPLETED | Total elapsed: '+$timer.Elapsed.ToString('hh\:mm\:ss')) -ForegroundColor Green
+    Write-Host '  GINGR-Setup.exe     Install or share'
+    Write-Host '  GINGR.exe           Launch locally with accompanying files'
+    Write-Host '  GINGR-Portable.zip  Portable distribution'
+    Write-Host ('='*72) -ForegroundColor DarkGray
 } catch {
     $failure=($_ | Out-String); $failure | Set-Content (Join-Path $session 'errors.log');Write-Host "BUILD FAILED ($stage): $failure" -ForegroundColor Red
 } finally {

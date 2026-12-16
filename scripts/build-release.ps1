@@ -125,6 +125,8 @@ function Assert-BuildId([string]$Name, [byte[]]$Bytes, [string]$Expected) {
 }
 
 # Runs a native command in a folder with extra environment variables, restoring them after.
+. "$PSScriptRoot\live-cargo.ps1"
+
 function Invoke-Build([string]$Dir, [hashtable]$Env, [scriptblock]$Command) {
     $timer = [Diagnostics.Stopwatch]::StartNew()
     $stageName = $Command.ToString().Trim()
@@ -146,14 +148,19 @@ function Invoke-Build([string]$Dir, [hashtable]$Env, [scriptblock]$Command) {
         # Windows PowerShell turns redirected cargo and pnpm progress on
         # stderr into error records. Judge the native command by its exit code.
         $ErrorActionPreference = 'Continue'
-        if ($env:GINGR_SIMPLE_BUILD -eq '1' -and $env:GINGR_DIAGNOSTIC_DIR) {
+        if ($stageName -match 'cargo build') {
+            $argsForCargo=@('build','--release','--locked','--timings')
+            $end=85
+            if ($stageName -match '-p larp') {$argsForCargo+=@('-p','larp','--target',$targetTriple);$end=65}
+            Invoke-GingrLiveCargo -CargoArgs $argsForCargo -Label $label -StartPercent $progress -EndPercent $end
+        } elseif ($env:GINGR_SIMPLE_BUILD -eq '1' -and $env:GINGR_DIAGNOSTIC_DIR) {
             & $Command 2>&1 | ForEach-Object {
                 $line=$_.ToString()
                 Add-Content -LiteralPath (Join-Path $env:GINGR_DIAGNOSTIC_DIR 'native-output.log') -Value $line
                 if ($line -match 'error|warning|Building|Finished|Compiling larp') {Write-Host $line}
             }
         } else { & $Command }
-        if ($LASTEXITCODE -ne 0) { throw "Build step in '$Dir' failed with exit code $LASTEXITCODE." }
+        if ($stageName -notmatch 'cargo build' -and $LASTEXITCODE -ne 0) { throw "Build step in '$Dir' failed with exit code $LASTEXITCODE." }
     } finally {
         $timer.Stop()
         if ($env:GINGR_DIAGNOSTIC_DIR) {

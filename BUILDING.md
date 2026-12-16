@@ -1,3 +1,7 @@
-# Building GINGR v2.0.0
+# Building GINGR v2.1.0
 See README.md for menu, profiles, cache location and diagnostics. Direct PowerShell: .\GINGR-BUILD.ps1 -BuildProfile Balanced -NoOpen. Maximum and Fast are alternatives. -PackageOnly requires matching clean artifacts. CARGO_TARGET_DIR and CARGO_BUILD_JOBS can override defaults. Keep source and shader output folders. Shared cache lock prevents concurrent manager builds using that cache. Direct script invocations do not take that lock.
-Hosted Windows: commit complete source including .github and .cargo, then Actions > GINGR v2.0.0 Windows installer > Run workflow. Download verified artifacts and test before publishing draft release. VERSION, launcher manifests and first numeric CHANGELOG heading must agree. Native Windows validation remains required.
+Hosted Windows: commit complete source including .github and .cargo, then Actions > GINGR v2.1.0 Windows installer > Run workflow. Download verified artifacts and test before publishing draft release. VERSION, launcher manifests and first numeric CHANGELOG heading must agree. Native Windows validation remains required.
+
+## Live compilation diagnostics (2.1)
+
+Cargo stdout and stderr are captured separately for each executable. The foreground polls output and samples the process tree approximately every three seconds; slow WMI queries may delay a sample. The percentage is estimated from reported task counts within stage boundaries. A quiet compiler is not automatically stopped. Advanced builds show raw compiler messages as well as heartbeats. If a build fails, send the diagnostic ZIP or the latest build-logs session, including live-progress.csv and engine/launcher stderr logs. Non-Cargo setup and packaging retain stage-based progress.

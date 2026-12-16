@@ -1,4 +1,4 @@
-# GINGR v2.0.0 — Performance & Accessibility Edition
+# GINGR v2.1.0 — Performance & Accessibility Edition
 **By GingrSnaps | Powered by VODKA / LARP**
 
 GINGR is an independent Windows compatibility launcher. It requires your own lawfully obtained compatible game files. This source candidate is not a compiled release.
@@ -11,7 +11,7 @@ GINGR is an independent Windows compatibility launcher. It requires your own law
 ## Building from source
 Close running GINGR and game processes first. Use an SSD with ample free space (30 GiB or more is a planning estimate, not a guarantee). Internet is required for missing dependencies. The menu defaults to Optimized; option 2 selects Maximum, option 3 builds Optimized without installing, option 4 is Fast testing, option 5 repackages a matching clean Optimized build. Option 0 exits. Advanced options retain native output; the default filters routine messages while retaining native output in the diagnostic session.
 
-The progress bar represents estimated stage milestones, not elapsed-time percentage. It may stay at one milestone for a long time. 105/106 and 489/490 are Cargo task counts. Final LLVM optimization or linking can be expensive. Check Task Manager for increasing CPU time in rustc or link before cancelling. A dead-code warning alone does not mean compilation failed. Only verified root publication counts as completion.
+The progress bar represents estimated stage milestones, not elapsed-time percentage. During Cargo compilation, the display updates approximately every three seconds with reported task counts, current target, elapsed time, CPU activity and time since output. The overall percentage is a bounded task-weighted estimate, not a time prediction; it may remain unchanged during final linking. CPU core-equivalents measure sampled CPU seconds per wall-clock second, not GPU use. RAM is summed process working set and can double-count shared pages. 105/106 and 489/490 are Cargo task counts. Final LLVM optimization or linking can be expensive. Check Task Manager for increasing CPU time in rustc or link before cancelling. A dead-code warning alone does not mean compilation failed. Only verified root publication counts as completion.
 
 Optimized uses Thin LTO and eight codegen units for the engine. Maximum uses Fat LTO and one unit; Fast uses no LTO and sixteen units. The launcher independently uses no LTO, sixteen units and optimization level 2. Runtime performance differences have not been benchmarked. The manager selects a conservative job count from available RAM and logical CPU count, unless CARGO_BUILD_JOBS is set. GPU acceleration is not applicable to ordinary Rust compilation.
 
@@ -48,7 +48,7 @@ Start with Balanced on a compatible mid-range PC, 1080p, Series S, supported qua
 - Updating: close GINGR, retain a backup of your saves and previous installer. Root publication attempts rollback on failure; full installer rollback is not implemented.
 
 ## Diagnostics
-After completion or a handled failure, the root `GINGR-Build-Diagnostics.zip` contains the timestamped session: transcript, filtered-mode native output, compiler process CPU seconds and memory samples, hardware, toolchain, stage timings, current-session Cargo HTML reports when available, error and summary files. A forcibly closed console may leave only the session in build-logs. Review all logs for private paths before sharing. No automatic upload. Gameplay: Logs > Copy diagnostics or Open Logs Folder. Attach relevant logs, hardware, driver and reproduction steps to [Issues](https://github.com/gingrsnaps/GINGR/issues).
+After completion or a handled failure, the root `GINGR-Build-Diagnostics.zip` contains the timestamped session: transcript, filtered-mode native output, separate engine/launcher stdout and stderr logs, live-progress.csv, compiler process CPU seconds and memory samples, hardware, toolchain, stage timings, current-session Cargo HTML reports when available, error and summary files. A forcibly closed console may leave only the session in build-logs. Review all logs for private paths before sharing. No automatic upload. Gameplay: Logs > Copy diagnostics or Open Logs Folder. Attach relevant logs, hardware, driver and reproduction steps to [Issues](https://github.com/gingrsnaps/GINGR/issues).
 
 ## Support GINGR
 Donations are optional; all features remain available without payment. Verify the destination and network before sending. Addresses supplied by the project owner; ownership has not been independently verified.

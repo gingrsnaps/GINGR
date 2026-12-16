@@ -1,3 +1,8 @@
+## 2.1.0
+
+- Live Cargo task counts, three-second target heartbeat, process CPU and memory sampling, separate raw compiler streams and timestamped progress CSV.
+- Preserve Optimized compilation defaults and upstream engine.
+
 ## 2.0.0
 
 - Optimized default build, independent launcher optimization, stage progress, adaptive job limit, shared target cache and optional donations.
